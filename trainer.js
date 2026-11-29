@@ -50,6 +50,9 @@ function renderWorkoutSummary() {
   document.getElementById('daySubtitle').textContent = selectedPlan.subtitle;
   document.getElementById('dayProgressText').textContent =
     `${done} من ${selectedPlan.exercises.length} مسجّل`;
+  const progress = document.getElementById('dayProgressBar');
+  progress.max = selectedPlan.exercises.length;
+  progress.value = done;
 }
 
 function renderWorkouts() {
@@ -93,24 +96,28 @@ function createWorkoutCard(exercise, entries) {
   const title = exercise.muscle ? GymTraining.muscles[exercise.muscle] : '';
   const target = exercise.sets.replace(/^([\d×-]+)/, '<bdi dir="ltr">$1</bdi>');
   const card = document.createElement('article');
-  card.className = 'training-panel workout-card';
+  card.className = 'workout-card';
   card.id = `exercise-${exercise.id}`;
   card.innerHTML = `
-    <div class="workout-card-heading">
-      <div>
-        <h4>${exercise.ar}</h4>
-        <p class="workout-english" dir="ltr">${exercise.en}</p>
-      </div>
-      ${saved ? '<span class="training-status is-saved">مسجّل</span>' : ''}
-    </div>
-    <p class="training-muted workout-target">${target}${title ? ` · ${title}` : ''}</p>
-    ${saved ? `<p class="workout-result">${entryText(saved)}</p>` : ''}
     <details class="workout-editor">
-      <summary>${saved ? 'تعديل التسجيل' : exercise.isCardio ? 'تسجيل النشاط' : 'تسجيل المجموعات'}</summary>
+      <summary class="workout-summary">
+        <span class="workout-name">
+          <strong>${exercise.ar}</strong>
+          <span class="workout-english" dir="ltr">${exercise.en}</span>
+        </span>
+        <span class="workout-meta">
+          <span>${target}${title ? ` · ${title}` : ''}</span>
+          ${saved ? `<span class="workout-result is-saved">${entryText(saved)}</span>` : ''}
+        </span>
+        <span class="workout-edit-action">${saved ? 'تعديل التسجيل' : exercise.isCardio ? 'تسجيل النشاط' : 'تسجيل المجموعات'}</span>
+      </summary>
     </details>
     ${exercise.noLink ? '' : `
       <div class="workout-links">
-        ${exercise.rest > 0 ? `<button type="button" data-rest>راحة ${exercise.rest} ث</button>` : ''}
+        ${exercise.rest > 0 ? `<button type="button" data-rest>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          راحة ${exercise.rest} ث
+        </button>` : ''}
         <a href="${buildYoutubeUrl(exercise.en)}" target="_blank" rel="noopener noreferrer">شرح التمرين</a>
       </div>`}
   `;
@@ -381,7 +388,9 @@ function renderTrainingReview() {
   let overview = 'سجّل أول مجموعة عمل لبدء قياس التقدّم.';
   if (wins.length) {
     const names = wins.slice(0, 2).map((lift) => lift.name).join('، ');
-    overview = `تحسّن الأداء في ${wins.length} من أصل ${compared.length} تمارين قابلة للمقارنة. أبرزها ${names}.`;
+    overview = compared.length === 1
+      ? `تحسّن أداؤك في ${names}.`
+      : `تحسّن الأداء في ${wins.length} من ${compared.length} ضمن المقارنة. أبرزها ${names}.`;
   } else if (compared.length) {
     overview = 'قارن نتائج كل تمرين أدناه. كرّر نفس الحركة وحافظ على طريقة تسجيل الوزن لقياس التقدّم.';
   } else if (now.sets) {
@@ -400,7 +409,7 @@ function renderMuscleCoverage(now, priorities) {
     focus.textContent = 'ستظهر العضلات التي تحتاج إلى إكمال مجموعاتها بعد تسجيل تمارين الحديد.';
   } else if (priorities.length) {
     const names = priorities.slice(0, 3).map(({ id }) => GymTraining.muscles[id]).join('، ');
-    focus.textContent = `أقل تغطية مقارنة بخطتك: ${names}. راجع مجموعاتها المخططة عند توزيع حصصك.`;
+    focus.textContent = `أقل العضلات تغطية في خطتك هي ${names}. راجع مجموعاتها عند توزيع حصصك.`;
   } else {
     focus.textContent = 'أكملت المجموعات المخططة للعضلات المجدولة حتى الآن.';
   }

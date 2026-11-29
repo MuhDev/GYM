@@ -1,267 +1,173 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="خطة العيد" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>خطة العيد - 4 شهور</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M35 12L17 36h13l-3 16 20-24H34l1-16z' fill='%2310b981'/%3E%3C/svg%3E" />
-
-  <!-- Google Font: Cairo -->
+  <meta name="apple-mobile-web-app-title" content="GYM" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1eb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1917" />
+  <title>GYM | خطة العيد</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23231f1c'/%3E%3Cpath d='M7 13v6m4-9v12m10-12v12m4-9v6m-14-3h10' stroke='%23fbf6ee' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
-          },
-          colors: {
-            gymBg: '#0f172a',
-            gymCard: '#1e293b',
-            gymAccent: '#10b981',
-            gymAmber: '#f59e0b',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
-      overflow-x: hidden;
-      max-width: 100vw;
-    }
-
-    /* Hide horizontal scrollbar on day selector pills */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* iOS Safe Area insets for PWA / Add to Home Screen */
-    .safe-top {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
-    }
-
-    /* Smooth tab panel entrance */
-    .tab-panel {
-      display: none;
-      animation: fadeSlideIn 0.2s ease-out;
-    }
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Visual pulse when rest timer finishes */
-    @keyframes amberPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
-      50% { box-shadow: 0 0 22px 4px rgba(245, 158, 11, 0.45); }
-    }
-    .timer-finished {
-      animation: amberPulse 0.85s ease-in-out 3;
-    }
-
-    /* Clean number inputs on mobile */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-  </style>
-  <link rel="stylesheet" href="./training.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./training.css?v=2" />
 </head>
-<body class="bg-[#0f172a] text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
-
-  <!-- ==================== COMPACT STICKY TOP BAR & REST TIMER ==================== -->
-  <header class="sticky top-0 z-40 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800/90 safe-top">
-    <div class="app-header mx-auto px-3.5 pb-2.5 pt-1 space-y-2">
-
-      <!-- App Title + Live Timer Pill -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 flex-shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-          </div>
-          <div class="truncate">
-            <h1 class="text-sm font-black text-white leading-tight truncate">خطة العيد - 4 شهور</h1>
-            <p class="text-[10px] font-semibold text-slate-400 leading-tight">5 أيام حديد + خطوات • تنشيف وبناء عضل</p>
-          </div>
-        </div>
-
-        <!-- Timer Pill Button -->
-        <button id="timerToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1e293b] border border-amber-500/40 text-amber-400 shadow-sm active:scale-95 transition flex-shrink-0">
-          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span id="topTimerDisplay" class="font-mono text-sm font-black tracking-wider">00:00</span>
-          <svg id="timerChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </button>
+<body>
+  <header class="app-header">
+    <div class="app-chrome">
+      <div class="app-brand">
+        <span class="brand-wordmark" lang="en" dir="ltr">GYM</span>
+        <span class="brand-name">خطة العيد</span>
       </div>
 
-      <!-- Collapsible Rest Timer Controls -->
-      <div id="timerDrawer" class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-extrabold border border-amber-500/25 active:scale-95 transition">60ث</button>
-            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-extrabold border border-amber-500/25 active:scale-95 transition">90ث</button>
-            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-extrabold border border-amber-500/25 active:scale-95 transition">120ث</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="timerPlayPauseBtn" type="button" onclick="togglePlayPauseTimer()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-95 transition">
-              ابدأ
-            </button>
-            <button type="button" onclick="resetRestTimer()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold border border-slate-700 active:scale-95 transition">
-              تصفير
-            </button>
-          </div>
+      <nav class="app-nav" aria-label="التنقل الرئيسي">
+        <div class="nav-inner">
+          <button type="button" class="nav-btn" data-tab="workouts" aria-controls="tab-workouts" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6m3-8v10m10-10v10m3-8v6M7 12h10"/></svg><span>التمارين</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="training-review" aria-controls="tab-training-review">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v15h16M8 15v-4m5 4V7m5 8v-6"/></svg><span>المراجعة</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="nutrition" aria-controls="tab-nutrition">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v7c0 2 1 3 3 3s3-1 3-3V3M8 3v18m11-18c-3 2-4 5-4 9v2h4m0-11v18"/></svg><span>التغذية</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="progress" aria-controls="tab-progress">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10a4 4 0 0 1 7 0M12 12l2-3"/></svg><span>وزن الجسم</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="backup" aria-controls="tab-backup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12l2 4v5H4v-5l2-4Zm-2 4h16m-8-9v6m-2-4 2-2 2 2"/></svg><span>النسخ</span>
+          </button>
         </div>
-        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-          <div id="timerProgressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </nav>
+
+      <div class="timer">
+        <button id="timerToggleBtn" class="timer-toggle" type="button" aria-label="مؤقت الراحة" aria-controls="timerDrawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="topTimerDisplay" dir="ltr">00:00</span>
+          <svg class="timer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <div id="timerDrawer" class="timer-drawer" hidden>
+          <div class="timer-track" aria-hidden="true"><div id="timerProgressBar"></div></div>
+          <div class="timer-presets" role="group" aria-label="اختيار مدة الراحة">
+            <button type="button" class="training-button" onclick="startRestTimer(60)">60 ث</button>
+            <button type="button" class="training-button" onclick="startRestTimer(90)">90 ث</button>
+            <button type="button" class="training-button" onclick="startRestTimer(120)">120 ث</button>
+          </div>
+          <div class="training-actions">
+            <button id="timerPlayPauseBtn" type="button" class="training-button training-primary" onclick="togglePlayPauseTimer()">ابدأ</button>
+            <button type="button" class="training-button" onclick="resetRestTimer()">تصفير</button>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="app-main mx-auto px-3.5 pt-4 pb-24">
-
-    <!-- =========================================================
-         TAB 1: WORKOUTS ("التمارين")
-         ========================================================= -->
-    <section id="tab-workouts" class="tab-panel active training-stack" aria-labelledby="workoutsHeading">
-      <div class="training-toolbar">
-        <h2 id="workoutsHeading" class="training-heading" tabindex="-1">سجل التمارين</h2>
+  <main class="app-main">
+    <section id="tab-workouts" class="tab-panel active" aria-labelledby="workoutsHeading">
+      <div class="page-heading">
+        <h1 id="workoutsHeading" tabindex="-1">سجل التمارين</h1>
         <label class="training-date">
           <span>تاريخ الحصة</span>
           <input id="trainingDate" class="training-input" type="date" required />
         </label>
       </div>
 
-      <div class="training-panel training-stack plan-panel">
-        <div>
-          <p id="dayTabsLabel" class="training-label">اختر يوم الخطة</p>
-          <div id="dayTabs" class="plan-days" role="group" aria-labelledby="dayTabsLabel"></div>
-        </div>
-        <div class="training-toolbar">
-          <div>
-            <h3 id="dayTitle"></h3>
-            <p id="daySubtitle" class="training-muted"></p>
+      <div class="workout-layout">
+        <div class="workout-plan">
+          <div class="session-banner">
+            <div>
+              <h2 id="dayTitle"></h2>
+              <p id="daySubtitle"></p>
+            </div>
+            <div class="session-progress">
+              <span id="dayProgressText" aria-live="polite"></span>
+              <progress id="dayProgressBar" aria-label="التمارين المسجلة في الحصة" value="0"></progress>
+            </div>
           </div>
-          <span id="dayProgressText" class="training-status" aria-live="polite"></span>
+
+          <div class="plan-picker">
+            <p id="dayTabsLabel" class="training-label">يوم الخطة</p>
+            <div id="dayTabs" class="plan-days" role="group" aria-labelledby="dayTabsLabel"></div>
+          </div>
+        </div>
+
+        <div class="workout-log">
+          <div class="workout-columns" aria-hidden="true"><span>التمرين</span><span>المجموعات · التكرار</span></div>
+          <div id="exercisesList" class="exercise-list"></div>
+
+          <form id="trainingNoteForm" class="training-stack">
+            <label class="training-field">
+              <span>ملاحظة الحصة <small>اختياري</small></span>
+              <textarea id="trainingNote" class="training-input" rows="2" maxlength="500" dir="auto" placeholder="مثلاً غيّرت الجهاز المستخدم."></textarea>
+            </label>
+            <div><button class="training-button" type="submit">حفظ الملاحظة</button></div>
+          </form>
         </div>
       </div>
-
-      <div id="exercisesList" class="exercise-list"></div>
-
-      <form id="trainingNoteForm" class="training-panel training-stack">
-        <label class="training-field">
-          <span>ملاحظة الحصة <small>اختياري</small></span>
-          <textarea id="trainingNote" class="training-input" rows="2" maxlength="500" dir="auto" placeholder="مثلاً: نمت قليلاً، أو غيّرت الجهاز المستخدم."></textarea>
-        </label>
-        <div><button class="training-button" type="submit">حفظ الملاحظة</button></div>
-      </form>
     </section>
 
-    <section id="tab-training-review" class="tab-panel training-stack" aria-labelledby="reviewHeading">
-      <div class="training-toolbar">
-        <h2 id="reviewHeading" class="training-heading" tabindex="-1">مراجعة التمرين</h2>
-        <div class="training-toggle" role="group" aria-label="نوع الفترة">
-          <button type="button" data-review-mode="week" aria-pressed="true">أسبوع</button>
-          <button type="button" data-review-mode="month" aria-pressed="false">شهر</button>
-        </div>
+    <section id="tab-training-review" class="tab-panel" aria-labelledby="reviewHeading">
+      <div class="page-heading">
+        <h1 id="reviewHeading" tabindex="-1">مراجعة التمرين</h1>
+        <button id="jumpToCoach" class="training-button" type="button">تقرير المدرب</button>
       </div>
-      <div><button id="jumpToCoach" class="training-button" type="button">تقرير المدرب الأسبوعي</button></div>
 
-      <div class="training-panel training-stack">
-        <div class="training-toolbar review-navigation">
-          <button id="previousTrainingPeriod" class="training-button" type="button">السابق</button>
+      <div class="review-summary">
+        <div class="review-navigation">
+          <div class="training-toggle" role="group" aria-label="نوع الفترة">
+            <button type="button" data-review-mode="week" aria-pressed="true">أسبوع</button>
+            <button type="button" data-review-mode="month" aria-pressed="false">شهر</button>
+          </div>
           <div class="review-dates">
-            <h3 id="trainingPeriodTitle" dir="ltr" aria-live="polite"></h3>
+            <h2 id="trainingPeriodTitle" dir="ltr" aria-live="polite"></h2>
             <p id="trainingPeriodStatus" class="training-muted"></p>
           </div>
-          <button id="nextTrainingPeriod" class="training-button" type="button">التالي</button>
+          <div class="period-controls">
+            <button id="previousTrainingPeriod" class="training-button" type="button">السابق</button>
+            <button id="nextTrainingPeriod" class="training-button" type="button">التالي</button>
+          </div>
         </div>
         <p id="trainingComparisonRange" class="training-muted"></p>
         <div id="trainingMetrics" class="training-metrics"></div>
         <p id="trainingOverview" class="training-callout"></p>
       </div>
 
-      <div class="training-panel training-stack">
-        <div>
-          <h3>تغطية العضلات</h3>
-          <p class="training-muted">المجموعات المسجلة مقابل الخطة حتى نهاية الفترة أو حتى اليوم. تُحسب كل مجموعة للعضلة الأساسية فقط.</p>
-        </div>
-        <p id="trainingFocus" class="training-callout"></p>
-        <div id="trainingMuscles" class="muscle-list"></div>
+      <div class="review-details">
+        <section class="ruled-section training-stack" aria-labelledby="musclesHeading">
+          <div>
+            <h2 id="musclesHeading">تغطية العضلات</h2>
+            <p class="training-muted">المجموعات المسجلة مقابل الخطة. تُحسب كل مجموعة للعضلة الأساسية فقط.</p>
+          </div>
+          <p id="trainingFocus" class="training-callout"></p>
+          <div id="trainingMuscles" class="muscle-list"></div>
+        </section>
+
+        <section class="ruled-section training-stack" aria-labelledby="liftsHeading">
+          <div>
+            <h2 id="liftsHeading">أداء التمارين</h2>
+            <p class="training-muted">تُقارن أثقل مجموعة، ثم أكبر عدد تكرارات عند نفس الوزن. للبلانك، تُقارن أطول مدة.</p>
+          </div>
+          <div id="trainingLifts"></div>
+          <div class="lift-history">
+            <label class="training-field">
+              <span>سجل تمرين محدد</span>
+              <select id="trainingHistoryExercise" class="training-input"></select>
+            </label>
+            <div id="trainingExerciseHistory"></div>
+          </div>
+        </section>
       </div>
 
-      <div class="training-panel training-stack">
-        <div>
-          <h3>أداء التمارين</h3>
-          <p class="training-muted">تُقارن أثقل مجموعة، ثم أكبر عدد تكرارات عند نفس الوزن. للبلانك، تُقارن أطول مدة.</p>
-        </div>
-        <div id="trainingLifts"></div>
-        <div class="training-stack lift-history">
-          <label class="training-field">
-            <span>سجل تمرين محدد</span>
-            <select id="trainingHistoryExercise" class="training-input"></select>
-          </label>
-          <div id="trainingExerciseHistory"></div>
-        </div>
-      </div>
-
-      <div id="weeklyCoach" class="training-panel training-stack coach-panel">
+      <section id="weeklyCoach" class="ruled-section training-stack coach-panel" aria-labelledby="coachHeading">
         <div class="training-toolbar">
           <div>
-            <h3 id="coachHeading" tabindex="-1">تقرير المدرب الأسبوعي</h3>
+            <h2 id="coachHeading" tabindex="-1">تقرير المدرب الأسبوعي</h2>
             <p id="coachWeekTitle" class="training-muted"></p>
           </div>
           <button id="lastCompleteTrainingWeek" class="training-button" type="button">آخر أسبوع مكتمل</button>
         </div>
-        <p class="training-muted">نزّل بيانات الأسبوع وأرفقها في ChatGPT واطلب تحليلها. أعد هنا استيراد تقرير JSON الذي يرجع لك.</p>
+        <p class="training-muted">أرفق بيانات الأسبوع في ChatGPT للتحليل، ثم استورد تقرير JSON هنا.</p>
         <div class="training-actions">
           <button id="exportTrainingWeek" class="training-button training-primary" type="button">تنزيل بيانات الأسبوع</button>
           <label class="training-button file-pick">
@@ -277,436 +183,172 @@
               <span>نص تقرير JSON</span>
               <textarea id="coachReportText" class="training-input" rows="4" dir="ltr" required></textarea>
             </label>
-            <div><button class="training-button" type="submit">حفظ التقرير</button></div>
+            <div><button class="training-button training-primary" type="submit">حفظ التقرير</button></div>
           </form>
         </details>
         <p id="coachImportStatus" class="coach-feedback" role="status" aria-live="polite" hidden></p>
         <div id="coachReportView"></div>
-      </div>
+      </section>
     </section>
 
-    <!-- =========================================================
-         TAB 2: NUTRITION ("التغذية")
-         ========================================================= -->
-    <section id="tab-nutrition" class="tab-panel space-y-4">
-
-      <div class="space-y-1">
-        <h2 class="text-lg font-black text-white">حاسبة السعرات والبروتين</h2>
-        <p class="text-xs text-slate-400">مجهزة لبياناتك (98 كجم، 182 سم) وتُحدّث تلقائياً مع نزول وزنك.</p>
+    <section id="tab-nutrition" class="tab-panel" aria-labelledby="nutritionHeading">
+      <div class="page-heading">
+        <h1 id="nutritionHeading" tabindex="-1">السعرات والتغذية</h1>
       </div>
-
-      <!-- Daily & Weekly Calories Highlights -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-2xl bg-gradient-to-br from-emerald-900/50 to-[#1e293b] border border-emerald-500/40 p-4 flex flex-col justify-between">
-          <span class="text-[11px] font-bold text-emerald-300">السعرات اليومية المستهدفة</span>
-          <div class="mt-2">
-            <span id="calcDailyTarget" class="text-3xl font-black text-white">2,520</span>
-            <span class="text-[11px] font-bold text-slate-300 block">سعرة / يوم</span>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 flex flex-col justify-between">
-          <span class="text-[11px] font-bold text-cyan-300">السعرات الأسبوعية الإجمالية</span>
-          <div class="mt-2">
-            <span id="calcWeeklyTarget" class="text-2xl sm:text-3xl font-black text-white">17,640</span>
-            <span class="text-[11px] font-bold text-slate-400 block">سعرة / أسبوع</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Daily Protein Highlight Card -->
-      <div class="rounded-2xl bg-[#1e293b] border border-amber-500/35 p-4 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-xs font-extrabold text-amber-400">احتياج البروتين اليومي</span>
-          <p id="calcProteinRange" class="text-[11px] text-slate-400 mt-0.5">النطاق المثالي: 165 – 180 جم يومياً لحماية العضل</p>
-        </div>
-        <div class="text-left flex-shrink-0">
-          <span id="calcProtein" class="text-3xl font-black text-white">176</span>
-          <span class="text-xs font-bold text-amber-400 mr-0.5">جم</span>
-        </div>
-      </div>
-
-      <!-- Macros Split Card -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">التوزيع المقترح للماكروز</h3>
-          <span id="calcDeficitBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300">-550 سعرة عجز</span>
-        </div>
-
-        <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden flex">
-          <div id="macroBarP" class="bg-emerald-500 h-full transition-all duration-300" style="width: 28%"></div>
-          <div id="macroBarC" class="bg-cyan-400 h-full transition-all duration-300" style="width: 44%"></div>
-          <div id="macroBarF" class="bg-amber-400 h-full transition-all duration-300" style="width: 28%"></div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-center pt-1">
-          <div class="rounded-xl bg-slate-900/70 p-2.5 border border-slate-800">
-            <div class="flex items-center justify-center gap-1 text-[11px] font-bold text-emerald-400">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>بروتين
+      <div class="nutrition-layout">
+        <div class="training-stack">
+          <dl class="metric-grid">
+            <div><dt>السعرات اليومية</dt><dd><strong id="calcDailyTarget">2,520</strong><small>سعرة / يوم</small></dd></div>
+            <div><dt>السعرات الأسبوعية</dt><dd><strong id="calcWeeklyTarget">17,640</strong><small>سعرة / أسبوع</small></dd></div>
+            <div><dt>البروتين اليومي</dt><dd><strong id="calcProtein">176</strong><small>جم / يوم</small></dd></div>
+          </dl>
+          <p id="calcProteinRange" class="training-muted"></p>
+          <section class="ruled-section training-stack" aria-labelledby="macroHeading">
+            <div class="training-toolbar">
+              <h2 id="macroHeading">توزيع العناصر الغذائية</h2>
+              <span id="calcDeficitBadge" class="training-muted"></span>
             </div>
-            <div id="macroG_P" class="text-base font-black text-white mt-0.5">176 جم</div>
-            <div id="macroPct_P" class="text-[10px] text-slate-400">28%</div>
-          </div>
-
-          <div class="rounded-xl bg-slate-900/70 p-2.5 border border-slate-800">
-            <div class="flex items-center justify-center gap-1 text-[11px] font-bold text-cyan-400">
-              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>كارب
+            <div class="macro-bar" aria-hidden="true">
+              <div id="macroBarP" class="macro-protein"></div>
+              <div id="macroBarC" class="macro-carbs"></div>
+              <div id="macroBarF" class="macro-fat"></div>
             </div>
-            <div id="macroG_C" class="text-base font-black text-white mt-0.5">277 جم</div>
-            <div id="macroPct_C" class="text-[10px] text-slate-400">44%</div>
-          </div>
+            <dl class="macro-legend">
+              <div><dt><span class="macro-protein"></span>بروتين</dt><dd><strong id="macroG_P"></strong> <small id="macroPct_P"></small></dd></div>
+              <div><dt><span class="macro-carbs"></span>كربوهيدرات</dt><dd><strong id="macroG_C"></strong> <small id="macroPct_C"></small></dd></div>
+              <div><dt><span class="macro-fat"></span>دهون</dt><dd><strong id="macroG_F"></strong> <small id="macroPct_F"></small></dd></div>
+            </dl>
+            <dl class="detail-list">
+              <div><dt>الأيض الأساسي (BMR)</dt><dd id="calcRMR"></dd></div>
+              <div><dt>سعرات الثبات (TDEE)</dt><dd id="calcTDEE"></dd></div>
+            </dl>
+            <p id="safetyAlert" class="training-callout notice" hidden>تم تثبيت السعرات عند معدل الأيض الأساسي (BMR).</p>
+          </section>
+        </div>
 
-          <div class="rounded-xl bg-slate-900/70 p-2.5 border border-slate-800">
-            <div class="flex items-center justify-center gap-1 text-[11px] font-bold text-amber-400">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>دهون صحية
+        <section class="form-panel training-stack" aria-labelledby="calculatorHeading">
+          <h2 id="calculatorHeading">إعدادات الحاسبة</h2>
+          <div class="field-grid three-fields">
+            <label class="training-field"><span>الوزن (كجم)</span><input id="calcWeight" class="training-input" type="number" inputmode="decimal" min="45" max="220" step="0.5" value="98" /></label>
+            <label class="training-field"><span>الطول (سم)</span><input id="calcHeight" class="training-input" type="number" inputmode="numeric" min="140" max="220" step="1" value="182" /></label>
+            <label class="training-field"><span>العمر</span><input id="calcAge" class="training-input" type="number" inputmode="numeric" min="15" max="75" step="1" value="28" /></label>
+          </div>
+          <label class="training-field">
+            <span>مستوى النشاط الأسبوعي</span>
+            <select id="calcActivity" class="training-input">
+              <option value="1.375">3 أيام حديد + مشي خفيف (1.375)</option>
+              <option value="1.46">4 أيام حديد + خطوات (1.46)</option>
+              <option value="1.55" selected>5 أيام حديد + خطوات يومية (1.55)</option>
+              <option value="1.65">نشاط عالٍ جداً + خطوات يومية (1.65)</option>
+            </select>
+          </label>
+          <div class="training-field">
+            <span id="deficitLabel">عجز السعرات</span>
+            <div class="training-toggle deficit-options" role="group" aria-labelledby="deficitLabel">
+              <button type="button" data-deficit="400" class="deficit-btn">خفيف<small>400 سعرة</small></button>
+              <button type="button" data-deficit="550" class="deficit-btn">متوازن<small>550 سعرة</small></button>
+              <button type="button" data-deficit="700" class="deficit-btn">أعلى<small>700 سعرة</small></button>
             </div>
-            <div id="macroG_F" class="text-base font-black text-white mt-0.5">78 جم</div>
-            <div id="macroPct_F" class="text-[10px] text-slate-400">28%</div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/60 text-xs">
-          <div class="flex items-center justify-between bg-slate-900/60 rounded-xl px-3 py-2">
-            <span class="text-slate-400">الأيض (BMR):</span>
-            <span id="calcRMR" class="font-extrabold text-slate-200">1,983</span>
-          </div>
-          <div class="flex items-center justify-between bg-slate-900/60 rounded-xl px-3 py-2">
-            <span class="text-slate-400">الثبات (TDEE):</span>
-            <span id="calcTDEE" class="font-extrabold text-slate-200">3,074</span>
-          </div>
-        </div>
+        </section>
       </div>
 
-      <!-- Safety Floor Alert -->
-      <div id="safetyAlert" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/40 p-3 text-xs text-amber-200 leading-relaxed">
-        تم تثبيت السعرات عند الحد الأدنى الآمن (معدل الأيض الأساسي BMR) لحماية عضلاتك ومعدل الحرق من النزول الحاد.
-      </div>
-
-      <!-- Interactive Inputs Card -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-4">
-        <h3 class="text-sm font-extrabold text-white">تعديل بيانات الحاسبة</h3>
-
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label for="calcWeight" class="block text-[11px] font-bold text-slate-400 mb-1">الوزن (كجم)</label>
-            <input id="calcWeight" type="number" inputmode="decimal" min="45" max="220" step="0.5" value="98" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-center text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label for="calcHeight" class="block text-[11px] font-bold text-slate-400 mb-1">الطول (سم)</label>
-            <input id="calcHeight" type="number" inputmode="numeric" min="140" max="220" step="1" value="182" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-center text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label for="calcAge" class="block text-[11px] font-bold text-slate-400 mb-1">العمر</label>
-            <input id="calcAge" type="number" inputmode="numeric" min="15" max="75" step="1" value="28" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-center text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div>
-          <label for="calcActivity" class="block text-[11px] font-bold text-slate-400 mb-1">مستوى النشاط الأسبوعي</label>
-          <select id="calcActivity" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-            <option value="1.375">3 أيام حديد + مشي خفيف (1.375)</option>
-            <option value="1.46">4 أيام حديد + خطوات (1.46)</option>
-            <option value="1.55" selected>5 أيام حديد + خطوات يومية (1.55)</option>
-            <option value="1.65">نشاط عالي جداً + خطوات يومية (1.65)</option>
-          </select>
-        </div>
-
-        <div>
-          <span class="block text-[11px] font-bold text-slate-400 mb-1.5">سرعة النزول (عجز السعرات)</span>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-deficit="400" class="deficit-btn rounded-xl border p-2.5 text-center transition">
-              <div class="text-xs font-extrabold">خفيف</div>
-              <div class="text-[10px] opacity-80 mt-0.5">-400 سعرة</div>
-            </button>
-            <button type="button" data-deficit="550" class="deficit-btn rounded-xl border p-2.5 text-center transition">
-              <div class="text-xs font-extrabold">متوازن</div>
-              <div class="text-[10px] opacity-80 mt-0.5">-550 سعرة</div>
-            </button>
-            <button type="button" data-deficit="700" class="deficit-btn rounded-xl border p-2.5 text-center transition">
-              <div class="text-xs font-extrabold">سريع آمن 🔥</div>
-              <div class="text-[10px] opacity-80 mt-0.5">-700 سعرة</div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Concise Simple Nutrition Guidelines Card -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center flex-shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </span>
-          <h3 class="text-sm font-black text-white">نصائح التغذية بدون حساب سعرات</h3>
-        </div>
-
-        <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-          <li class="flex items-start gap-2.5 bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80">
-            <span class="text-emerald-400 font-black">1.</span>
-            <span><strong class="text-white">قاعدة الصحن:</strong> ثلث الصحن بروتين صافي (دجاج، لحم قليل الدهن، سمك، بيض)، ونصفه خضار وسلطة للشبع، والباقي كربوهيدرات (رز، بطاطس، خبز بر).</span>
-          </li>
-          <li class="flex items-start gap-2.5 bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80">
-            <span class="text-cyan-400 font-black">2.</span>
-            <span><strong class="text-white">اقطع السعرات السائلة:</strong> استبدل العصائر والمشروبات الغازية بالماء، القهوة السوداء، الشاي بدون سكر، أو مشروبات الدايت.</span>
-          </li>
-          <li class="flex items-start gap-2.5 bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80">
-            <span class="text-amber-400 font-black">3.</span>
-            <span><strong class="text-white">البروتين أولاً:</strong> ابدأ وجبتك دائماً بالبروتين والسلطة قبل النشويات لتشبع أسرع وتحافظ على عضلاتك.</span>
-          </li>
-          <li class="flex items-start gap-2.5 bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80">
-            <span class="text-violet-400 font-black">4.</span>
-            <span><strong class="text-white">استغلال رمضان:</strong> مشي خفيف قبل الفطور بساعة أو حديد بعد التراويح، واجعل سحورك عالياً بالبروتين والألياف.</span>
-          </li>
-          <li class="flex items-start gap-2.5 bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80">
-            <span class="text-emerald-400 font-black">5.</span>
-            <span><strong class="text-white">الخطوات اليومية:</strong> حافظ على متوسط <strong class="text-emerald-300">8,000 – 10,000 خطوة يومياً</strong> لتسريع الحرق بدون حرمان.</span>
-          </li>
+      <details class="ruled-section text-details">
+        <summary>نصائح التغذية بدون حساب السعرات</summary>
+        <ul>
+          <li><strong>قاعدة الصحن.</strong> ثلث الصحن بروتين، ونصفه خضار، والباقي كربوهيدرات.</li>
+          <li><strong>المشروبات.</strong> استبدل العصائر والمشروبات الغازية بالماء أو المشروبات دون سكر.</li>
+          <li><strong>البروتين أولاً.</strong> ابدأ وجبتك بالبروتين والسلطة قبل النشويات.</li>
+          <li><strong>في رمضان.</strong> جرّب المشي الخفيف قبل الفطور أو تمارين الحديد بعد التراويح، وأدرج البروتين والألياف في السحور.</li>
+          <li><strong>الخطوات اليومية.</strong> هدف الخطة 8,000–10,000 خطوة يومياً.</li>
         </ul>
-      </div>
+      </details>
     </section>
 
-    <!-- =========================================================
-         TAB 3: WEIGHT PROGRESS ("التقدم")
-         ========================================================= -->
-    <section id="tab-progress" class="tab-panel space-y-4">
-
-      <div class="space-y-1">
-        <h2 class="text-lg font-black text-white">متابعة نزول الوزن والتقدم</h2>
-        <p class="text-xs text-slate-400">قس وزنك صباحاً على الريق مرة أسبوعياً لتتابع مسارك نحو العيد.</p>
+    <section id="tab-progress" class="tab-panel" aria-labelledby="progressHeading">
+      <div class="page-heading">
+        <h1 id="progressHeading" tabindex="-1">وزن الجسم</h1>
       </div>
+      <div class="nutrition-layout">
+        <div class="training-stack">
+          <dl class="metric-grid">
+            <div><dt>وزن البداية</dt><dd><strong>98.0</strong><small>كجم</small></dd></div>
+            <div><dt>أحدث وزن</dt><dd><strong id="statLatestWeight">98.0</strong><small>كجم</small></dd></div>
+            <div><dt>التغير الكلي</dt><dd><strong><bdi id="statTotalChange" dir="ltr">0.0</bdi></strong><small>كجم</small></dd></div>
+          </dl>
+          <section class="ruled-section training-stack" aria-labelledby="weightChartHeading">
+            <div class="training-toolbar">
+              <h2 id="weightChartHeading">تطور الوزن</h2>
+              <span id="chartCountBadge" class="training-muted"></span>
+            </div>
+            <svg id="weightChartSvg" class="weight-chart" viewBox="0 0 320 120" role="img" aria-label="مخطط قراءات وزن الجسم بالترتيب الزمني"></svg>
+          </section>
+        </div>
 
-      <!-- 3 Summary Stats Cards -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-3 text-center">
-          <div class="text-[10px] font-bold text-slate-400">الوزن البدائي</div>
-          <div class="text-lg font-black text-white mt-1">98.0</div>
-          <div class="text-[10px] text-slate-500">كجم</div>
-        </div>
-        <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-3 text-center">
-          <div class="text-[10px] font-bold text-slate-400">أحدث وزن</div>
-          <div id="statLatestWeight" class="text-lg font-black text-cyan-300 mt-1">98.0</div>
-          <div class="text-[10px] text-slate-500">كجم</div>
-        </div>
-        <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/35 p-3 text-center">
-          <div class="text-[10px] font-bold text-emerald-300">إجمالي التغير</div>
-          <div id="statTotalChange" class="text-lg font-black text-emerald-400 mt-1">0.0</div>
-          <div class="text-[10px] text-emerald-300/80">كجم</div>
-        </div>
-      </div>
-
-      <!-- Responsive Inline SVG Line Chart -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">مخطط تطور الوزن</h3>
-          <span id="chartCountBadge" class="text-[11px] font-bold text-slate-400">1 قراءة</span>
-        </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
-          <svg id="weightChartSvg" viewBox="0 0 320 120" class="w-full h-32 overflow-visible"></svg>
-        </div>
-      </div>
-
-      <!-- Log New Weight Form -->
-      <form id="weightLogForm" class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
-        <h3 class="text-sm font-extrabold text-white">تسجيل قراءة وزن جديدة</h3>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="logWeightInput" class="block text-[11px] font-bold text-slate-400 mb-1">الوزن (كجم)</label>
-            <input id="logWeightInput" type="number" inputmode="decimal" step="0.1" min="45" max="220" placeholder="مثلاً 96.5" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
+        <form id="weightLogForm" class="form-panel training-stack">
+          <h2>تسجيل قراءة وزن</h2>
+          <div class="field-grid">
+            <label class="training-field"><span>الوزن (كجم)</span><input id="logWeightInput" class="training-input" type="number" inputmode="decimal" step="0.1" min="45" max="220" placeholder="96.5" required /></label>
+            <label class="training-field"><span>التاريخ</span><input id="logDateInput" class="training-input" type="date" required /></label>
           </div>
-          <div>
-            <label for="logDateInput" class="block text-[11px] font-bold text-slate-400 mb-1">التاريخ</label>
-            <input id="logDateInput" type="date" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div>
-          <label for="logNoteInput" class="block text-[11px] font-bold text-slate-400 mb-1">ملاحظة اختيارية</label>
-          <input id="logNoteInput" type="text" maxlength="60" placeholder="مثلاً: نهاية الأسبوع الثاني، التزام ممتاز" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black active:scale-[0.98] transition">
-          حفظ قراءة الوزن
-        </button>
-      </form>
-
-      <!-- Scrollable List of Logged Entries -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
-        <h3 class="text-sm font-extrabold text-white">سجل القراءات السابقة</h3>
-        <div id="weightEntriesList" class="space-y-2 max-h-64 overflow-y-auto pl-0.5">
-          <!-- Rendered by JS -->
-        </div>
+          <label class="training-field"><span>ملاحظة <small>اختياري</small></span><input id="logNoteInput" class="training-input" type="text" maxlength="60" /></label>
+          <div><button type="submit" class="training-button training-primary">حفظ قراءة الوزن</button></div>
+        </form>
       </div>
+
+      <section class="ruled-section training-stack" aria-labelledby="weightHistoryHeading">
+        <h2 id="weightHistoryHeading">القراءات السابقة</h2>
+        <div id="weightEntriesList"></div>
+      </section>
     </section>
 
-    <!-- =========================================================
-         TAB 4: BACKUP & DATA ("النسخ الاحتياطي")
-         ========================================================= -->
-    <section id="tab-backup" class="tab-panel space-y-4">
-
-      <div class="space-y-1">
-        <h2 class="text-lg font-black text-white">النسخ الاحتياطي وإدارة البيانات</h2>
-        <p class="text-xs text-slate-400">بياناتك تُحفظ تلقائياً على جهازك، ويمكنك تصديرها كملف JSON أو استعادتها في أي وقت.</p>
+    <section id="tab-backup" class="tab-panel" aria-labelledby="backupHeading">
+      <div class="page-heading">
+        <h1 id="backupHeading" tabindex="-1">النسخ الاحتياطي</h1>
       </div>
-
-      <!-- Status Card -->
-      <div class="rounded-2xl bg-gradient-to-br from-emerald-950/70 to-[#1e293b] border border-emerald-500/40 p-4 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-          <span class="text-sm font-black text-emerald-300">الحفظ التلقائي نشط على هذا الجهاز</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3">
-            <div class="text-[11px] font-bold text-slate-400">أوزان التمارين المحفوظة</div>
-            <div id="backupWeightsCount" class="text-xl font-black text-white mt-0.5">0</div>
-          </div>
-          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3">
-            <div class="text-[11px] font-bold text-slate-400">قراءات وزن الجسم</div>
-            <div id="backupHistoryCount" class="text-xl font-black text-white mt-0.5">1</div>
-          </div>
-        </div>
-
-        <p id="backupTrainingCount" class="text-xs text-slate-300"></p>
-        <div class="flex items-center justify-between text-xs bg-slate-900/60 rounded-xl px-3 py-2 border border-slate-800/80">
-          <span class="text-slate-400 font-bold">آخر نسخة احتياطية:</span>
-          <span id="backupLastTimestamp" class="text-slate-200 font-extrabold">لم يتم التصدير بعد</span>
+      <div class="review-summary training-stack">
+        <p class="training-muted">تُحفظ بياناتك في هذا المتصفح. انقلها باستخدام ملف النسخة الاحتياطية.</p>
+        <dl class="metric-grid backup-metrics">
+          <div><dt>أوزان التمارين</dt><dd><strong id="backupWeightsCount">0</strong></dd></div>
+          <div><dt>قراءات وزن الجسم</dt><dd><strong id="backupHistoryCount">1</strong></dd></div>
+        </dl>
+        <p id="backupTrainingCount" class="training-muted"></p>
+        <dl class="detail-list"><div><dt>آخر نسخة احتياطية</dt><dd id="backupLastTimestamp">لم يتم التصدير بعد</dd></div></dl>
+        <div class="training-actions">
+          <button id="exportJsonFileBtn" type="button" class="training-button training-primary">تصدير نسخة احتياطية</button>
+          <input id="importJsonFileInput" type="file" accept=".json,application/json" hidden />
+          <button id="importJsonFileBtn" type="button" class="training-button">استيراد نسخة احتياطية</button>
         </div>
       </div>
-
-      <!-- Primary Export & Import File Actions -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
-        <h3 class="text-sm font-extrabold text-white">ملف النسخة الاحتياطية (JSON)</h3>
-
-        <!-- Export Button -->
-        <button id="exportJsonFileBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-lg shadow-emerald-500/15">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          تصدير نسخة احتياطية (JSON)
-        </button>
-
-        <!-- Import File Picker Button -->
-        <input id="importJsonFileInput" type="file" accept=".json,application/json" class="hidden" />
-        <button id="importJsonFileBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-          </svg>
-          استيراد نسخة احتياطية (JSON)
-        </button>
-      </div>
-
-      <!-- Secondary Collapsible Copy / Paste JSON Fallback -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 overflow-hidden">
-        <button id="toggleTextBackupBtn" type="button" class="w-full p-4 flex items-center justify-between text-right active:bg-slate-800/50 transition">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/>
-            </svg>
-            <span class="text-xs font-extrabold text-slate-200">نسخ / لصق نص النسخة الاحتياطية (بديل للجوال)</span>
-          </div>
-          <svg id="textBackupChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </button>
-
-        <div id="textBackupDrawer" class="hidden px-4 pb-4 space-y-3 border-t border-slate-700/70 pt-3">
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            إذا واجهت صعوبة في تنزيل الملفات على متصفح جوالك، يمكنك نسخ نص البيانات وحفظه في الملاحظات أو الواتساب، ثم لصقه هنا لاحقاً لاستعادته.
-          </p>
-
-          <button id="copyJsonTextBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/35 text-xs font-extrabold active:scale-95 transition">
-            نسخ نص النسخة الاحتياطية للحافظة
-          </button>
-
-          <div class="space-y-2">
-            <label for="pasteJsonTextarea" class="block text-[11px] font-bold text-slate-400">أو الصق نص JSON هنا للاستعادة:</label>
-            <textarea id="pasteJsonTextarea" rows="4" dir="ltr" placeholder='{"version": 3, ...}' class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
-            <button id="restoreJsonTextBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 border border-cyan-500/35 text-xs font-extrabold active:scale-95 transition">
-              استعادة البيانات من النص
-            </button>
-          </div>
+      <details class="ruled-section text-details">
+        <summary>نسخ أو لصق نسخة احتياطية كنص</summary>
+        <div class="training-stack">
+          <div><button id="copyJsonTextBtn" type="button" class="training-button">نسخ نص النسخة الاحتياطية</button></div>
+          <label class="training-field"><span>نص نسخة JSON للاستعادة</span><textarea id="pasteJsonTextarea" class="training-input" rows="4" dir="ltr"></textarea></label>
+          <div><button id="restoreJsonTextBtn" type="button" class="training-button">استعادة البيانات من النص</button></div>
         </div>
-      </div>
-
-      <!-- Danger Zone (Double Confirmation Reset) -->
-      <div class="rounded-2xl bg-rose-950/25 border border-rose-500/35 p-4 space-y-2.5">
-        <div class="flex items-center gap-2 text-rose-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-          </svg>
-          <h3 class="text-xs font-black">منطقة الخطر</h3>
-        </div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          سيؤدي هذا الإجراء إلى مسح سجل التمارين وتقارير المدرب ووزن الجسم وإعدادات الحاسبة نهائياً من هذا الجهاز.
-        </p>
-        <button id="dangerResetBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-black active:scale-[0.98] transition">
-          إعادة ضبط جميع البيانات
-        </button>
-      </div>
+      </details>
+      <section class="ruled-section training-stack" aria-labelledby="resetHeading">
+        <h2 id="resetHeading">إعادة ضبط البيانات</h2>
+        <p class="training-muted">يمسح سجل التمارين والتقارير ووزن الجسم وإعدادات الحاسبة من هذا الجهاز.</p>
+        <div><button id="dangerResetBtn" type="button" class="training-button training-danger">مسح جميع البيانات</button></div>
+      </section>
     </section>
   </main>
 
-  <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0f172a]/95 backdrop-blur-md border-t border-slate-800 safe-bottom" aria-label="التنقل الرئيسي">
-    <div class="app-nav mx-auto grid grid-cols-5 h-16">
-      <button type="button" data-tab="workouts" aria-controls="tab-workouts" aria-current="page" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M6 7v6m12-6v6M8 10h8"/>
-        </svg>
-        <span class="text-[10px] font-extrabold">التمارين</span>
-      </button>
-
-      <button type="button" data-tab="training-review" aria-controls="tab-training-review" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v15h16M8 15v-4m5 4V8m5 7V5"/>
-        </svg>
-        <span class="text-[10px] font-extrabold">المراجعة</span>
-      </button>
-
-      <button type="button" data-tab="nutrition" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
-        </svg>
-        <span class="text-[10px] font-extrabold">التغذية</span>
-      </button>
-
-      <button type="button" data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
-        </svg>
-        <span class="text-[10px] font-extrabold">وزن الجسم</span>
-      </button>
-
-      <button type="button" data-tab="backup" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-        </svg>
-        <span class="text-[10px] font-extrabold">النسخ</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== CUSTOM CONFIRMATION MODAL (NO NATIVE ALERT/CONFIRM) ==================== -->
-  <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-[#1e293b] border border-slate-700 p-5 shadow-2xl space-y-4">
-      <h3 id="modalTitle" class="text-base font-black text-white">تأكيد</h3>
-      <p id="modalMessage" class="text-xs text-slate-300 leading-relaxed"></p>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold active:scale-95 transition">إلغاء</button>
-        <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black active:scale-95 transition">تأكيد</button>
+  <div id="confirmModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage" hidden>
+    <div class="modal-content training-stack">
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage" class="training-muted"></p>
+      <div class="training-actions">
+        <button id="modalCancelBtn" type="button" class="training-button">إلغاء</button>
+        <button id="modalConfirmBtn" type="button" class="training-button training-primary">تأكيد</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastEl" role="status" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-max max-w-[90vw]">
-    <div id="toastMsg" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-xl border border-emerald-400/40 text-center"></div>
-  </div>
-
-  <!-- Hidden textarea for safe clipboard copying inside iframes & mobile -->
-  <textarea id="copyHelper" class="sr-only" aria-hidden="true"></textarea>
+  <div id="toastEl" class="app-toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
+  <textarea id="copyHelper" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
 
   <script src="./training.js"></script>
   <script>
@@ -823,16 +465,10 @@
       const el = document.getElementById('toastEl');
       const txt = document.getElementById('toastMsg');
       txt.textContent = msg;
-      txt.className = isError
-        ? 'px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow-xl border border-rose-400/40 text-center'
-        : 'px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-xl border border-emerald-400/40 text-center';
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
+      el.classList.toggle('is-error', isError);
+      el.classList.add('is-visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
-      }, 2500);
+      toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
     }
 
     let modalCallback = null;
@@ -844,19 +480,15 @@
       document.getElementById('modalMessage').textContent = message;
       const btn = document.getElementById('modalConfirmBtn');
       btn.textContent = confirmText;
-      btn.className = isDanger
-        ? 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-black active:scale-95 transition'
-        : 'px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black active:scale-95 transition';
+      btn.classList.toggle('training-danger-fill', isDanger);
       modalCallback = onConfirm;
       modalTrigger = document.activeElement;
-      confirmModal.classList.remove('hidden');
-      confirmModal.classList.add('flex');
+      confirmModal.hidden = false;
       document.getElementById('modalCancelBtn').focus();
     }
 
     function closeConfirmModal() {
-      confirmModal.classList.add('hidden');
-      confirmModal.classList.remove('flex');
+      confirmModal.hidden = true;
       modalCallback = null;
       modalTrigger?.focus({ preventScroll: true });
       modalTrigger = null;
@@ -887,17 +519,17 @@
     const tabPanels = document.querySelectorAll('.tab-panel');
 
     function switchTab(tabName) {
-      tabPanels.forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+      const panel = document.getElementById(`tab-${tabName}`);
+      tabPanels.forEach((p) => p.classList.toggle('active', p === panel));
       navBtns.forEach((btn) => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-emerald-400', active);
-        btn.classList.toggle('text-slate-400', !active);
         if (active) btn.setAttribute('aria-current', 'page');
         else btn.removeAttribute('aria-current');
       });
       if (tabName === 'backup') renderBackupStatus();
       if (tabName === 'training-review') renderTrainingReview();
       window.scrollTo({ top: 0, behavior: 'instant' });
+      panel.querySelector('h1')?.focus({ preventScroll: true });
     }
 
     navBtns.forEach((btn) => {
@@ -914,7 +546,6 @@
     let drawerOpen = false;
 
     const timerDrawer = document.getElementById('timerDrawer');
-    const timerChevron = document.getElementById('timerChevron');
     const timerToggleBtn = document.getElementById('timerToggleBtn');
     const topTimerDisplay = document.getElementById('topTimerDisplay');
     const timerPlayPauseBtn = document.getElementById('timerPlayPauseBtn');
@@ -922,11 +553,20 @@
 
     function setTimerDrawer(open) {
       drawerOpen = open;
-      timerDrawer.classList.toggle('hidden', !open);
-      timerChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      timerDrawer.hidden = !open;
+      timerToggleBtn.setAttribute('aria-expanded', String(open));
     }
 
     timerToggleBtn.addEventListener('click', () => setTimerDrawer(!drawerOpen));
+    document.addEventListener('click', (event) => {
+      if (drawerOpen && !event.target.closest('.timer, [data-rest]')) setTimerDrawer(false);
+    });
+    document.querySelector('.timer').addEventListener('keydown', (event) => {
+      if (drawerOpen && event.key === 'Escape') {
+        setTimerDrawer(false);
+        timerToggleBtn.focus();
+      }
+    });
 
     function formatSeconds(sec) {
       const m = Math.floor(sec / 60);
@@ -976,7 +616,7 @@
         renderTimerUI();
         timerToggleBtn.classList.add('timer-finished');
         playTimerBeepAndVibrate();
-        showToast('انتهت الراحة! ابدأ جلستك الآن 💪');
+        showToast('انتهت الراحة');
       } else {
         renderTimerUI();
       }
@@ -1050,9 +690,7 @@
       deficitBtns.forEach((btn) => {
         const val = Number(btn.dataset.deficit);
         const active = val === Number(appState.calculator.deficit);
-        btn.className = active
-          ? 'deficit-btn rounded-xl border p-2.5 text-center transition bg-emerald-500/20 border-emerald-400 text-emerald-300'
-          : 'deficit-btn rounded-xl border p-2.5 text-center transition bg-slate-900 border-slate-700 text-slate-400';
+        btn.setAttribute('aria-pressed', String(active));
       });
     }
 
@@ -1119,7 +757,7 @@
       document.getElementById('macroBarC').style.width = `${cPct}%`;
       document.getElementById('macroBarF').style.width = `${fPct}%`;
 
-      document.getElementById('safetyAlert').classList.toggle('hidden', !clamped);
+      document.getElementById('safetyAlert').hidden = !clamped;
     }
 
     [elCalcWeight, elCalcHeight, elCalcAge, elCalcActivity].forEach((el) => {
@@ -1145,7 +783,7 @@
       document.getElementById('chartCountBadge').textContent = `${sortedAsc.length} قراءة`;
 
       if (sortedAsc.length === 0) {
-        svg.innerHTML = `<text x="160" y="64" text-anchor="middle" fill="#64748b" font-size="11" font-family="Cairo">سجل أول قراءة وزن لظهور الرسم البياني</text>`;
+        svg.innerHTML = `<text x="160" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">سجل أول قراءة وزن لظهور الرسم البياني</text>`;
         return;
       }
 
@@ -1185,8 +823,8 @@
         { y: padT + plotH / 2, label: midW },
         { y: padT + plotH, label: minW.toFixed(1) }
       ].map((g) => `
-        <line x1="${padL}" y1="${g.y.toFixed(1)}" x2="${w - padR}" y2="${g.y.toFixed(1)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
-        <text x="${padL - 5}" y="${(g.y + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9" font-family="Cairo">${g.label}</text>
+        <line x1="${padL}" y1="${g.y.toFixed(1)}" x2="${w - padR}" y2="${g.y.toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="${padL - 5}" y="${(g.y + 3).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="9">${g.label}</text>
       `).join('');
 
       const polylineStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -1197,8 +835,8 @@
       const dotsHtml = points.map((p, i) => {
         const isLast = i === points.length - 1;
         return `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 4.5 : 3.5}" fill="#10b981" stroke="#0f172a" stroke-width="2" />
-          ${isLast ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="800" font-family="Cairo">${p.weight.toFixed(1)}</text>` : ''}
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 4.5 : 3.5}" fill="var(--accent)" stroke="var(--page)" stroke-width="2" />
+          ${isLast ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="var(--accent)" font-size="9.5" font-weight="700">${p.weight.toFixed(1)}</text>` : ''}
         `;
       }).join('');
 
@@ -1206,22 +844,16 @@
       const firstDate = points[0].date.slice(5);
       const lastDate = points[points.length - 1].date.slice(5);
       const xLabels = points.length === 1
-        ? `<text x="${points[0].x.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="9" font-family="Cairo">${firstDate}</text>`
+        ? `<text x="${points[0].x.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="var(--muted)" font-size="9">${firstDate}</text>`
         : `
-          <text x="${padL}" y="${h - 6}" text-anchor="start" fill="#64748b" font-size="9" font-family="Cairo">${firstDate}</text>
-          <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="#64748b" font-size="9" font-family="Cairo">${lastDate}</text>
+          <text x="${padL}" y="${h - 6}" text-anchor="start" fill="var(--muted)" font-size="9">${firstDate}</text>
+          <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="var(--muted)" font-size="9">${lastDate}</text>
         `;
 
       svg.innerHTML = `
-        <defs>
-          <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
         ${gridLines}
-        ${areaStr ? `<polygon points="${areaStr}" fill="url(#weightAreaGrad)" />` : ''}
-        ${points.length > 1 ? `<polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
+        ${areaStr ? `<polygon points="${areaStr}" fill="var(--accent-soft)" />` : ''}
+        ${points.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
         ${dotsHtml}
         ${xLabels}
       `;
@@ -1244,15 +876,14 @@
 
       document.getElementById('statLatestWeight').textContent = latest.toFixed(1);
       const changeEl = document.getElementById('statTotalChange');
+      changeEl.classList.toggle('positive', change < 0);
+      changeEl.classList.toggle('negative', change > 0);
       if (change < 0) {
         changeEl.textContent = `${change.toFixed(1)}`;
-        changeEl.className = 'text-lg font-black text-emerald-400 mt-1';
       } else if (change > 0) {
         changeEl.textContent = `+${change.toFixed(1)}`;
-        changeEl.className = 'text-lg font-black text-amber-400 mt-1';
       } else {
         changeEl.textContent = '0.0';
-        changeEl.className = 'text-lg font-black text-slate-300 mt-1';
       }
 
       renderWeightChart(sortedAsc);
@@ -1261,31 +892,27 @@
       listEl.innerHTML = '';
 
       if (sortedDesc.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لا توجد قراءات مسجلة بعد.</p>`;
+        listEl.innerHTML = '<p class="training-muted">سجّل قراءة وزن لتظهر هنا.</p>';
         return;
       }
 
       sortedDesc.forEach((entry) => {
         const diff = Math.round((entry.weight - START_WEIGHT) * 10) / 10;
         const diffLabel = diff < 0 ? `${diff.toFixed(1)} كجم` : diff > 0 ? `+${diff.toFixed(1)} كجم` : 'البداية';
-        const diffClass = diff < 0 ? 'text-emerald-400' : diff > 0 ? 'text-amber-400' : 'text-slate-400';
+        const diffClass = diff < 0 ? 'positive' : diff > 0 ? 'negative' : 'training-muted';
 
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5';
+        row.className = 'weight-entry';
         row.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-white">${entry.weight.toFixed(1)} كجم</span>
-              <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(entry.date)}</span>
-            </div>
-            ${entry.note ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(entry.note)}</p>` : ''}
+          <div>
+            <strong>${entry.weight.toFixed(1)} كجم</strong>
+            <time class="weight-entry-date" datetime="${escapeHtml(entry.date)}" dir="ltr">${escapeHtml(entry.date)}</time>
+            ${entry.note ? `<p class="training-muted" dir="auto">${escapeHtml(entry.note)}</p>` : ''}
           </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <span class="text-[11px] font-extrabold ${diffClass}">${diffLabel}</span>
-            <button type="button" data-del="${escapeHtml(entry.id)}" aria-label="حذف القراءة" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg active:scale-90 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
+          <bdi class="${diffClass}" dir="${diff === 0 ? 'auto' : 'ltr'}">${diffLabel}</bdi>
+          <button type="button" data-del aria-label="حذف القراءة" class="weight-entry-delete">
+            <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         `;
 
         row.querySelector('[data-del]').addEventListener('click', () => {
@@ -1325,7 +952,7 @@
       wInput.value = '';
       nInput.value = '';
       renderProgressTab();
-      showToast('تم حفظ قراءة الوزن بنجاح ✅');
+      showToast('تم حفظ قراءة الوزن');
     });
 
     // =========================================================================
@@ -1421,7 +1048,7 @@
             return;
           }
           refreshAllUI();
-          showToast('تم استيراد النسخة الاحتياطية بنجاح ✅');
+          showToast('تم استيراد النسخة الاحتياطية');
         }
       );
     }
@@ -1439,7 +1066,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('تم تصدير ملف النسخة الاحتياطية بنجاح ✅');
+        showToast('تم تصدير ملف النسخة الاحتياطية');
       } catch (e) {
         showToast('تعذر تنزيل الملف، جرّب خيار النسخ النصي بالأسفل', true);
       }
@@ -1466,15 +1093,7 @@
       reader.readAsText(file);
     });
 
-    // 3) Collapsible Copy / Paste JSON Fallback
-    const textBackupDrawer = document.getElementById('textBackupDrawer');
-    const textBackupChevron = document.getElementById('textBackupChevron');
-    document.getElementById('toggleTextBackupBtn').addEventListener('click', () => {
-      const isHidden = textBackupDrawer.classList.contains('hidden');
-      textBackupDrawer.classList.toggle('hidden', !isHidden);
-      textBackupChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-    });
-
+    // Copy / paste fallback for backups
     document.getElementById('copyJsonTextBtn').addEventListener('click', () => {
       try {
         const jsonStr = buildExportJsonString();
@@ -1545,6 +1164,6 @@
       refreshAllUI();
     });
   </script>
-  <script src="./trainer.js"></script>
+  <script src="./trainer.js?v=2"></script>
 </body>
 </html>
