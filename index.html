@@ -107,12 +107,13 @@
       -moz-appearance: textfield;
     }
   </style>
+  <link rel="stylesheet" href="./training.css" />
 </head>
 <body class="bg-[#0f172a] text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
 
   <!-- ==================== COMPACT STICKY TOP BAR & REST TIMER ==================== -->
   <header class="sticky top-0 z-40 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800/90 safe-top">
-    <div class="max-w-lg mx-auto px-3.5 pb-2.5 pt-1 space-y-2">
+    <div class="app-header mx-auto px-3.5 pb-2.5 pt-1 space-y-2">
 
       <!-- App Title + Live Timer Pill -->
       <div class="flex items-center justify-between gap-2">
@@ -165,54 +166,122 @@
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-lg mx-auto px-3.5 pt-4 pb-24">
+  <main class="app-main mx-auto px-3.5 pt-4 pb-24">
 
     <!-- =========================================================
          TAB 1: WORKOUTS ("التمارين")
          ========================================================= -->
-    <section id="tab-workouts" class="tab-panel active space-y-4">
-
-      <!-- Horizontal Scrollable 7-Day Selector Pills -->
-      <div id="dayTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
-        <!-- Rendered by JS -->
+    <section id="tab-workouts" class="tab-panel active training-stack" aria-labelledby="workoutsHeading">
+      <div class="training-toolbar">
+        <h2 id="workoutsHeading" class="training-heading" tabindex="-1">سجل التمارين</h2>
+        <label class="training-date">
+          <span>تاريخ الحصة</span>
+          <input id="trainingDate" class="training-input" type="date" required />
+        </label>
       </div>
 
-      <!-- Selected Day Summary & Progress Card -->
-      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/70 p-4 shadow-md space-y-3">
-        <div class="flex items-start justify-between gap-3">
+      <div class="training-panel training-stack plan-panel">
+        <div>
+          <p id="dayTabsLabel" class="training-label">اختر يوم الخطة</p>
+          <div id="dayTabs" class="plan-days" role="group" aria-labelledby="dayTabsLabel"></div>
+        </div>
+        <div class="training-toolbar">
           <div>
-            <h2 id="dayTitle" class="text-lg font-black text-white leading-snug"></h2>
-            <p id="daySubtitle" class="text-xs text-slate-400 mt-0.5 leading-relaxed"></p>
+            <h3 id="dayTitle"></h3>
+            <p id="daySubtitle" class="training-muted"></p>
           </div>
-          <span id="dayProgressText" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black whitespace-nowrap">
-            0 / 0
-          </span>
-        </div>
-        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-          <div id="dayProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <span id="dayProgressText" class="training-status" aria-live="polite"></span>
         </div>
       </div>
 
-      <!-- Exercise Cards Container -->
-      <div id="exercisesList" class="space-y-3">
-        <!-- Rendered by JS -->
+      <div id="exercisesList" class="exercise-list"></div>
+
+      <form id="trainingNoteForm" class="training-panel training-stack">
+        <label class="training-field">
+          <span>ملاحظة الحصة <small>اختياري</small></span>
+          <textarea id="trainingNote" class="training-input" rows="2" maxlength="500" dir="auto" placeholder="مثلاً: نمت قليلاً، أو غيّرت الجهاز المستخدم."></textarea>
+        </label>
+        <div><button class="training-button" type="submit">حفظ الملاحظة</button></div>
+      </form>
+    </section>
+
+    <section id="tab-training-review" class="tab-panel training-stack" aria-labelledby="reviewHeading">
+      <div class="training-toolbar">
+        <h2 id="reviewHeading" class="training-heading" tabindex="-1">مراجعة التمرين</h2>
+        <div class="training-toggle" role="group" aria-label="نوع الفترة">
+          <button type="button" data-review-mode="week" aria-pressed="true">أسبوع</button>
+          <button type="button" data-review-mode="month" aria-pressed="false">شهر</button>
+        </div>
+      </div>
+      <div><button id="jumpToCoach" class="training-button" type="button">تقرير المدرب الأسبوعي</button></div>
+
+      <div class="training-panel training-stack">
+        <div class="training-toolbar review-navigation">
+          <button id="previousTrainingPeriod" class="training-button" type="button">السابق</button>
+          <div class="review-dates">
+            <h3 id="trainingPeriodTitle" dir="ltr" aria-live="polite"></h3>
+            <p id="trainingPeriodStatus" class="training-muted"></p>
+          </div>
+          <button id="nextTrainingPeriod" class="training-button" type="button">التالي</button>
+        </div>
+        <p id="trainingComparisonRange" class="training-muted"></p>
+        <div id="trainingMetrics" class="training-metrics"></div>
+        <p id="trainingOverview" class="training-callout"></p>
       </div>
 
-      <!-- Reset Checkmarks Controls (Preserves Logged Weights!) -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="resetDayCheckmarksBtn" type="button" class="py-3 px-3 rounded-2xl bg-[#1e293b] hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-          <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          تصفير علامات اليوم
-        </button>
+      <div class="training-panel training-stack">
+        <div>
+          <h3>تغطية العضلات</h3>
+          <p class="training-muted">المجموعات المسجلة مقابل الخطة حتى نهاية الفترة أو حتى اليوم. تُحسب كل مجموعة للعضلة الأساسية فقط.</p>
+        </div>
+        <p id="trainingFocus" class="training-callout"></p>
+        <div id="trainingMuscles" class="muscle-list"></div>
+      </div>
 
-        <button id="resetWeekCheckmarksBtn" type="button" class="py-3 px-3 rounded-2xl bg-[#1e293b] hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-          <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          تصفير الأسبوع كامل
-        </button>
+      <div class="training-panel training-stack">
+        <div>
+          <h3>أداء التمارين</h3>
+          <p class="training-muted">تُقارن أثقل مجموعة، ثم أكبر عدد تكرارات عند نفس الوزن. للبلانك، تُقارن أطول مدة.</p>
+        </div>
+        <div id="trainingLifts"></div>
+        <div class="training-stack lift-history">
+          <label class="training-field">
+            <span>سجل تمرين محدد</span>
+            <select id="trainingHistoryExercise" class="training-input"></select>
+          </label>
+          <div id="trainingExerciseHistory"></div>
+        </div>
+      </div>
+
+      <div id="weeklyCoach" class="training-panel training-stack coach-panel">
+        <div class="training-toolbar">
+          <div>
+            <h3 id="coachHeading" tabindex="-1">تقرير المدرب الأسبوعي</h3>
+            <p id="coachWeekTitle" class="training-muted"></p>
+          </div>
+          <button id="lastCompleteTrainingWeek" class="training-button" type="button">آخر أسبوع مكتمل</button>
+        </div>
+        <p class="training-muted">نزّل بيانات الأسبوع وأرفقها في ChatGPT واطلب تحليلها. أعد هنا استيراد تقرير JSON الذي يرجع لك.</p>
+        <div class="training-actions">
+          <button id="exportTrainingWeek" class="training-button training-primary" type="button">تنزيل بيانات الأسبوع</button>
+          <label class="training-button file-pick">
+            <span>استيراد ملف التقرير</span>
+            <input id="coachReportFile" type="file" accept=".json,application/json" aria-label="استيراد ملف التقرير" />
+          </label>
+        </div>
+        <p id="coachExportStatus" class="training-muted"></p>
+        <details class="coach-paste">
+          <summary>لصق التقرير كنص</summary>
+          <form id="coachPasteForm" class="training-stack">
+            <label class="training-field">
+              <span>نص تقرير JSON</span>
+              <textarea id="coachReportText" class="training-input" rows="4" dir="ltr" required></textarea>
+            </label>
+            <div><button class="training-button" type="submit">حفظ التقرير</button></div>
+          </form>
+        </details>
+        <p id="coachImportStatus" class="coach-feedback" role="status" aria-live="polite" hidden></p>
+        <div id="coachReportView"></div>
       </div>
     </section>
 
@@ -499,6 +568,7 @@
           </div>
         </div>
 
+        <p id="backupTrainingCount" class="text-xs text-slate-300"></p>
         <div class="flex items-center justify-between text-xs bg-slate-900/60 rounded-xl px-3 py-2 border border-slate-800/80">
           <span class="text-slate-400 font-bold">آخر نسخة احتياطية:</span>
           <span id="backupLastTimestamp" class="text-slate-200 font-extrabold">لم يتم التصدير بعد</span>
@@ -552,7 +622,7 @@
 
           <div class="space-y-2">
             <label for="pasteJsonTextarea" class="block text-[11px] font-bold text-slate-400">أو الصق نص JSON هنا للاستعادة:</label>
-            <textarea id="pasteJsonTextarea" rows="4" dir="ltr" placeholder='{"version": 2, ...}' class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+            <textarea id="pasteJsonTextarea" rows="4" dir="ltr" placeholder='{"version": 3, ...}' class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
             <button id="restoreJsonTextBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 border border-cyan-500/35 text-xs font-extrabold active:scale-95 transition">
               استعادة البيانات من النص
             </button>
@@ -569,7 +639,7 @@
           <h3 class="text-xs font-black">منطقة الخطر</h3>
         </div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          سيؤدي هذا الإجراء إلى مسح جميع أوزانك وسجل وزن الجسم وإعدادات الحاسبة نهائياً من هذا الجهاز.
+          سيؤدي هذا الإجراء إلى مسح سجل التمارين وتقارير المدرب ووزن الجسم وإعدادات الحاسبة نهائياً من هذا الجهاز.
         </p>
         <button id="dangerResetBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-black active:scale-[0.98] transition">
           إعادة ضبط جميع البيانات
@@ -578,14 +648,21 @@
     </section>
   </main>
 
-  <!-- ==================== FIXED BOTTOM NAVIGATION BAR (4 TABS) ==================== -->
+  <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0f172a]/95 backdrop-blur-md border-t border-slate-800 safe-bottom" aria-label="التنقل الرئيسي">
-    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
-      <button type="button" data-tab="workouts" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
+    <div class="app-nav mx-auto grid grid-cols-5 h-16">
+      <button type="button" data-tab="workouts" aria-controls="tab-workouts" aria-current="page" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M6 7v6m12-6v6M8 10h8"/>
         </svg>
         <span class="text-[10px] font-extrabold">التمارين</span>
+      </button>
+
+      <button type="button" data-tab="training-review" aria-controls="tab-training-review" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v15h16M8 15v-4m5 4V8m5 7V5"/>
+        </svg>
+        <span class="text-[10px] font-extrabold">المراجعة</span>
       </button>
 
       <button type="button" data-tab="nutrition" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
@@ -599,20 +676,20 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
         </svg>
-        <span class="text-[10px] font-extrabold">التقدم</span>
+        <span class="text-[10px] font-extrabold">وزن الجسم</span>
       </button>
 
       <button type="button" data-tab="backup" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
         </svg>
-        <span class="text-[10px] font-extrabold">النسخ الاحتياطي</span>
+        <span class="text-[10px] font-extrabold">النسخ</span>
       </button>
     </div>
   </nav>
 
   <!-- ==================== CUSTOM CONFIRMATION MODAL (NO NATIVE ALERT/CONFIRM) ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+  <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#1e293b] border border-slate-700 p-5 shadow-2xl space-y-4">
       <h3 id="modalTitle" class="text-base font-black text-white">تأكيد</h3>
       <p id="modalMessage" class="text-xs text-slate-300 leading-relaxed"></p>
@@ -624,114 +701,15 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastEl" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-max max-w-[90vw]">
+  <div id="toastEl" role="status" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-max max-w-[90vw]">
     <div id="toastMsg" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-xl border border-emerald-400/40 text-center"></div>
   </div>
 
   <!-- Hidden textarea for safe clipboard copying inside iframes & mobile -->
   <textarea id="copyHelper" class="sr-only" aria-hidden="true"></textarea>
 
-  <!-- ==================== JAVASCRIPT ==================== -->
+  <script src="./training.js"></script>
   <script>
-    // =========================================================================
-    // 1. EXACT 7-DAY WORKOUT PLAN
-    // =========================================================================
-    const WORKOUT_DAYS = [
-      {
-        id: 'sat',
-        label: 'السبت',
-        tag: 'دفع',
-        title: 'السبت — دفع (Push)',
-        subtitle: 'صدر + أكتاف + ترايسبس • 45–50 دقيقة حديد + 20 دقيقة مشي مائل',
-        exercises: [
-          { id: 'sat-1', ar: 'ضغط صدر عالي بالدامبل', en: 'Incline Dumbbell Press', sets: '3×8-10', rest: 90, hasWeight: true },
-          { id: 'sat-2', ar: 'تفتيح صدر بالجهاز', en: 'Pec Deck Machine Chest Fly', sets: '3×12', rest: 60, hasWeight: true },
-          { id: 'sat-3', ar: 'ضغط أكتاف جالس بالجهاز', en: 'Seated Shoulder Press Machine', sets: '3×10-12', rest: 90, hasWeight: true },
-          { id: 'sat-4', ar: 'رفرفة جانبي بالدامبل', en: 'Dumbbell Lateral Raise', sets: '3×15', rest: 60, hasWeight: true },
-          { id: 'sat-5', ar: 'دفع ترايسبس بالحبل', en: 'Cable Tricep Rope Pushdown', sets: '3×12-15', rest: 60, hasWeight: true },
-          { id: 'sat-6', ar: 'مشي مائل على السير', en: 'Incline Treadmill Walk', sets: '20 دقيقة | ميلان 6-10%', rest: 0, hasWeight: false, isCardio: true }
-        ]
-      },
-      {
-        id: 'sun',
-        label: 'الأحد',
-        tag: 'سحب',
-        title: 'الأحد — سحب (Pull)',
-        subtitle: 'ظهر + أكتاف خلفية + بايسبس • 45–50 دقيقة حديد + 20 دقيقة مشي مائل',
-        exercises: [
-          { id: 'sun-1', ar: 'سحب علوي للظهر', en: 'Lat Pulldown', sets: '3×8-10', rest: 90, hasWeight: true },
-          { id: 'sun-2', ar: 'سحب أرضي جالس بالكيبل', en: 'Seated Cable Row', sets: '3×10-12', rest: 90, hasWeight: true },
-          { id: 'sun-3', ar: 'سحب وجه بالحبل للأكتاف الخلفية', en: 'Cable Face Pull', sets: '3×15', rest: 60, hasWeight: true },
-          { id: 'sun-4', ar: 'بايسبس مطرقة بالدامبل', en: 'Dumbbell Hammer Curl', sets: '3×10-12', rest: 60, hasWeight: true },
-          { id: 'sun-5', ar: 'بايسبس بالبار', en: 'Barbell Bicep Curl', sets: '3×10', rest: 60, hasWeight: true },
-          { id: 'sun-6', ar: 'مشي مائل على السير', en: 'Incline Treadmill Walk', sets: '20 دقيقة | ميلان 6-10%', rest: 0, hasWeight: false, isCardio: true }
-        ]
-      },
-      {
-        id: 'mon',
-        label: 'الإثنين',
-        tag: 'أرجل',
-        title: 'الإثنين — أرجل (Legs)',
-        subtitle: 'تركيز على الجزء السفلي والبطن لرفع الحرق الأسبوعي',
-        exercises: [
-          { id: 'mon-1', ar: 'دفع أرجل بالجهاز', en: 'Leg Press Machine', sets: '3×10-12', rest: 120, hasWeight: true },
-          { id: 'mon-2', ar: 'رفعة رومانية بالدامبل', en: 'Dumbbell Romanian Deadlift', sets: '3×10-12', rest: 90, hasWeight: true },
-          { id: 'mon-3', ar: 'رفرفة أرجل أمامي', en: 'Leg Extension Machine', sets: '3×12', rest: 60, hasWeight: true },
-          { id: 'mon-4', ar: 'بطات واقف', en: 'Standing Calf Raise', sets: '3×15', rest: 60, hasWeight: true },
-          { id: 'mon-5', ar: 'تمرين بطن بلانك أو كرنش', en: 'Plank Cable Crunch', sets: '3 جلسات', rest: 60, hasWeight: true }
-        ]
-      },
-      {
-        id: 'tue',
-        label: 'الثلاثاء',
-        tag: 'راحة نشطة',
-        title: 'الثلاثاء — راحة نشطة',
-        subtitle: 'بدون حديد اليوم — ركز على إكمال خطواتك وتنشيط الاستشفاء',
-        exercises: [
-          { id: 'tue-1', ar: 'يوم خطوات فقط', en: 'Active Recovery Walking', sets: 'هدف 10,000 خطوة (في النادي أو خارجه)', rest: 0, hasWeight: false, isCardio: true },
-          { id: 'tue-2', ar: 'إطالة خفيفة للجسم', en: 'Full Body Stretching Routine', sets: '10 دقائق', rest: 0, hasWeight: false, isCardio: true }
-        ]
-      },
-      {
-        id: 'wed',
-        label: 'الأربعاء',
-        tag: 'علوي شامل',
-        title: 'الأربعاء — علوي شامل (Upper)',
-        subtitle: 'حصة مركزة وسريعة للجزء العلوي + 25 دقيقة مشي مائل',
-        exercises: [
-          { id: 'wed-1', ar: 'بنش برس بالجهاز', en: 'Chest Press Machine', sets: '3×10', rest: 90, hasWeight: true },
-          { id: 'wed-2', ar: 'سحب ظهر علوي بقبضة ضيقة', en: 'Close-Grip Lat Pulldown', sets: '3×10', rest: 90, hasWeight: true },
-          { id: 'wed-3', ar: 'رفرفة أكتاف جانبي', en: 'Dumbbell Lateral Raise', sets: '3×15', rest: 60, hasWeight: true },
-          { id: 'wed-4', ar: 'سوبر ست بايسبس وترايسبس', en: 'Bicep and Tricep Superset', sets: '3×12', rest: 60, hasWeight: true },
-          { id: 'wed-5', ar: 'مشي مائل على السير', en: 'Incline Treadmill Walk', sets: '25 دقيقة | ميلان 6-10%', rest: 0, hasWeight: false, isCardio: true }
-        ]
-      },
-      {
-        id: 'thu',
-        label: 'الخميس',
-        tag: 'سفلي + بطن',
-        title: 'الخميس — سفلي + بطن (Lower)',
-        subtitle: 'ختام الأسبوع بتمارين أرجل وبطن + 25 دقيقة مشي مائل',
-        exercises: [
-          { id: 'thu-1', ar: 'سكوات هاك أو سميث', en: 'Hack Squat Smith Machine Squat', sets: '3×10', rest: 120, hasWeight: true },
-          { id: 'thu-2', ar: 'ثني أرجل خلفي بالجهاز', en: 'Lying Seated Leg Curl', sets: '3×12', rest: 90, hasWeight: true },
-          { id: 'thu-3', ar: 'مشي لانجز بالدامبل', en: 'Dumbbell Walking Lunges', sets: '3×10 لكل رجل', rest: 90, hasWeight: true },
-          { id: 'thu-4', ar: 'تمرين بطن', en: 'Ab Crunch Leg Raise', sets: '3×15', rest: 60, hasWeight: true },
-          { id: 'thu-5', ar: 'مشي مائل على السير', en: 'Incline Treadmill Walk', sets: '25 دقيقة | ميلان 6-10%', rest: 0, hasWeight: false, isCardio: true }
-        ]
-      },
-      {
-        id: 'fri',
-        label: 'الجمعة',
-        tag: 'راحة',
-        title: 'الجمعة — استشفاء كامل',
-        subtitle: 'راحة تامة للعضلات والمفاصل استعداداً للأسبوع الجديد',
-        exercises: [
-          { id: 'fri-1', ar: 'استشفاء كامل ونوم كافٍ', en: 'Full Recovery', sets: 'راحة تامة ومشي خفيف حسب الرغبة', rest: 0, hasWeight: false, isCardio: true, noLink: true }
-        ]
-      }
-    ];
-
     // =========================================================================
     // 2. SINGLE ATOMIC LOCALSTORAGE STATE (eid_fitness_app_v2)
     // =========================================================================
@@ -748,7 +726,7 @@
 
     function createDefaultState() {
       return {
-        version: 2,
+        version: 3,
         activeDay: 'sat',
         completed: {},
         exerciseWeights: {},
@@ -762,6 +740,7 @@
           activity: 1.55,
           deficit: 550
         },
+        training: GymTraining.cleanTraining(),
         meta: {
           lastBackupAt: null,
           updatedAt: new Date().toISOString()
@@ -784,7 +763,7 @@
       const def = createDefaultState();
       if (!data || typeof data !== 'object') return def;
 
-      const validDayIds = WORKOUT_DAYS.map((d) => d.id);
+      const validDayIds = GymTraining.days.map((d) => d.id);
       const activeDay = validDayIds.includes(data.activeDay) ? data.activeDay : 'sat';
 
       const completed = (data.completed && typeof data.completed === 'object' && !Array.isArray(data.completed))
@@ -819,7 +798,8 @@
         updatedAt: typeof m.updatedAt === 'string' ? m.updatedAt : new Date().toISOString()
       };
 
-      return { version: 2, activeDay, completed, exerciseWeights, weightHistory, calculator, meta };
+      const training = GymTraining.cleanTraining(data.training);
+      return { version: 3, activeDay, completed, exerciseWeights, weightHistory, calculator, training, meta };
     }
 
     function saveAppState() {
@@ -827,9 +807,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        // Ignore storage quota / private mode issues safely
+        return false;
       }
       renderBackupStatus();
+      return true;
     }
 
     let appState = loadAppState();
@@ -855,6 +836,7 @@
     }
 
     let modalCallback = null;
+    let modalTrigger = null;
     const confirmModal = document.getElementById('confirmModal');
 
     function openConfirmModal(title, message, confirmText, isDanger, onConfirm) {
@@ -866,17 +848,29 @@
         ? 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-black active:scale-95 transition'
         : 'px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black active:scale-95 transition';
       modalCallback = onConfirm;
+      modalTrigger = document.activeElement;
       confirmModal.classList.remove('hidden');
       confirmModal.classList.add('flex');
+      document.getElementById('modalCancelBtn').focus();
     }
 
     function closeConfirmModal() {
       confirmModal.classList.add('hidden');
       confirmModal.classList.remove('flex');
       modalCallback = null;
+      modalTrigger?.focus({ preventScroll: true });
+      modalTrigger = null;
     }
 
     document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+    confirmModal.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeConfirmModal();
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        const next = event.target.id === 'modalCancelBtn' ? 'modalConfirmBtn' : 'modalCancelBtn';
+        document.getElementById(next).focus();
+      }
+    });
     confirmModal.addEventListener('click', (e) => {
       if (e.target === confirmModal) closeConfirmModal();
     });
@@ -887,7 +881,7 @@
     });
 
     // =========================================================================
-    // 4. BOTTOM 4-TAB NAVIGATION
+    // 4. BOTTOM NAVIGATION
     // =========================================================================
     const navBtns = document.querySelectorAll('.nav-btn');
     const tabPanels = document.querySelectorAll('.tab-panel');
@@ -898,9 +892,12 @@
         const active = btn.dataset.tab === tabName;
         btn.classList.toggle('text-emerald-400', active);
         btn.classList.toggle('text-slate-400', !active);
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
       if (tabName === 'backup') renderBackupStatus();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'training-review') renderTrainingReview();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     navBtns.forEach((btn) => {
@@ -1030,242 +1027,6 @@
       const q = encodeURIComponent(`how to do ${enName}`).replace(/%20/g, '+');
       return `https://www.youtube.com/results?search_query=${q}`;
     }
-
-    function getDayStats(day) {
-      const total = day.exercises.length;
-      const done = day.exercises.filter((ex) => Boolean(appState.completed[ex.id])).length;
-      return { done, total };
-    }
-
-    function renderDayTabs() {
-      const container = document.getElementById('dayTabs');
-      container.innerHTML = '';
-
-      WORKOUT_DAYS.forEach((day) => {
-        const isActive = day.id === appState.activeDay;
-        const { done, total } = getDayStats(day);
-        const isComplete = total > 0 && done === total;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', String(isActive));
-        btn.className = [
-          'flex-shrink-0 flex flex-col items-center justify-center min-w-[78px] px-3 py-2 rounded-2xl border transition active:scale-95',
-          isActive
-            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
-            : 'bg-[#1e293b] text-slate-300 border-slate-700/80'
-        ].join(' ');
-
-        btn.innerHTML = `
-          <div class="flex items-center gap-1">
-            <span class="text-xs font-black">${day.label}</span>
-            ${isComplete ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-slate-950' : 'bg-emerald-400'}"></span>` : ''}
-          </div>
-          <span class="text-[10px] font-bold mt-0.5 ${isActive ? 'text-slate-900' : 'text-slate-400'}">${day.tag}</span>
-        `;
-
-        btn.addEventListener('click', () => {
-          appState.activeDay = day.id;
-          saveAppState();
-          renderWorkouts();
-        });
-
-        container.appendChild(btn);
-      });
-    }
-
-    function adjustExerciseWeight(exId, delta) {
-      const current = parseFloat(appState.exerciseWeights[exId]) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 10) / 10);
-      if (next === 0) {
-        delete appState.exerciseWeights[exId];
-      } else {
-        appState.exerciseWeights[exId] = String(next);
-      }
-      saveAppState();
-      const input = document.getElementById(`w-input-${exId}`);
-      if (input) input.value = appState.exerciseWeights[exId] || '';
-    }
-
-    function renderWorkouts() {
-      renderDayTabs();
-
-      const day = WORKOUT_DAYS.find((d) => d.id === appState.activeDay) || WORKOUT_DAYS[0];
-      const { done, total } = getDayStats(day);
-
-      document.getElementById('dayTitle').textContent = day.title;
-      document.getElementById('daySubtitle').textContent = day.subtitle;
-      document.getElementById('dayProgressText').textContent = `${done} / ${total}`;
-      document.getElementById('dayProgressBar').style.width = total > 0 ? `${Math.round((done / total) * 100)}%` : '0%';
-
-      const list = document.getElementById('exercisesList');
-      list.innerHTML = '';
-
-      day.exercises.forEach((ex, index) => {
-        const isChecked = Boolean(appState.completed[ex.id]);
-        const savedWeight = appState.exerciseWeights[ex.id] || '';
-
-        const card = document.createElement('div');
-        card.className = [
-          'rounded-2xl border p-4 transition-all space-y-3',
-          isChecked
-            ? 'bg-emerald-950/35 border-emerald-500/45'
-            : 'bg-[#1e293b] border-slate-700/80'
-        ].join(' ');
-
-        // Top Row: Checkbox + Exercise Info
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-start gap-3';
-
-        const checkBtn = document.createElement('button');
-        checkBtn.type = 'button';
-        checkBtn.setAttribute('aria-label', `تحديد ${ex.ar} كمكتمل`);
-        checkBtn.className = [
-          'w-7 h-7 mt-0.5 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition active:scale-90',
-          isChecked
-            ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-            : 'bg-slate-900 border-slate-600 text-transparent'
-        ].join(' ');
-        checkBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
-        checkBtn.addEventListener('click', () => {
-          if (isChecked) {
-            delete appState.completed[ex.id];
-          } else {
-            appState.completed[ex.id] = true;
-          }
-          saveAppState();
-          renderWorkouts();
-        });
-
-        const infoWrap = document.createElement('div');
-        infoWrap.className = 'flex-1 min-w-0';
-        infoWrap.innerHTML = `
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${ex.isCardio ? 'bg-cyan-500/15 text-cyan-300' : 'bg-slate-800 text-slate-300'}">${index + 1}</span>
-            <h3 class="text-sm sm:text-base font-extrabold leading-snug ${isChecked ? 'line-through text-emerald-300/80' : 'text-white'}">${ex.ar}</h3>
-          </div>
-          <p class="text-[11px] font-semibold text-slate-400 mt-0.5 truncate" dir="ltr" style="text-align:right">${ex.en}</p>
-          <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-200">
-            <span class="text-emerald-400">الهدف:</span>
-            <span>${ex.sets}</span>
-          </div>
-        `;
-
-        topRow.appendChild(checkBtn);
-        topRow.appendChild(infoWrap);
-        card.appendChild(topRow);
-
-        // Weight Stepper Row (-2.5 / input / +2.5)
-        if (ex.hasWeight) {
-          const weightRow = document.createElement('div');
-          weightRow.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2';
-          weightRow.innerHTML = `<span class="text-xs font-bold text-slate-400">الوزن (كجم)</span>`;
-
-          const controls = document.createElement('div');
-          controls.className = 'flex items-center gap-1.5';
-
-          const minusBtn = document.createElement('button');
-          minusBtn.type = 'button';
-          minusBtn.textContent = '-2.5';
-          minusBtn.setAttribute('aria-label', 'إنقاص 2.5 كيلو');
-          minusBtn.className = 'h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black flex items-center justify-center active:scale-90 transition';
-          minusBtn.addEventListener('click', () => adjustExerciseWeight(ex.id, -2.5));
-
-          const wInput = document.createElement('input');
-          wInput.id = `w-input-${ex.id}`;
-          wInput.type = 'number';
-          wInput.inputMode = 'decimal';
-          wInput.step = '0.5';
-          wInput.min = '0';
-          wInput.max = '500';
-          wInput.placeholder = '0';
-          wInput.value = savedWeight;
-          wInput.className = 'w-16 h-9 rounded-xl bg-[#0f172a] border border-slate-700 text-center text-sm font-black text-emerald-400 focus:outline-none focus:border-emerald-500';
-          wInput.addEventListener('input', () => {
-            const v = wInput.value.trim();
-            if (!v || parseFloat(v) <= 0) {
-              delete appState.exerciseWeights[ex.id];
-            } else {
-              appState.exerciseWeights[ex.id] = v;
-            }
-            saveAppState();
-          });
-
-          const plusBtn = document.createElement('button');
-          plusBtn.type = 'button';
-          plusBtn.textContent = '+2.5';
-          plusBtn.setAttribute('aria-label', 'زيادة 2.5 كيلو');
-          plusBtn.className = 'h-9 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-xs font-black border border-emerald-500/30 flex items-center justify-center active:scale-90 transition';
-          plusBtn.addEventListener('click', () => adjustExerciseWeight(ex.id, 2.5));
-
-          controls.appendChild(minusBtn);
-          controls.appendChild(wInput);
-          controls.appendChild(plusBtn);
-          weightRow.appendChild(controls);
-          card.appendChild(weightRow);
-        }
-
-        // Action Buttons Row (Rest Timer + YouTube Link)
-        if (ex.rest > 0 || !ex.noLink) {
-          const actionsRow = document.createElement('div');
-          actionsRow.className = 'flex items-center gap-2 pt-0.5';
-
-          if (ex.rest > 0) {
-            const restBtn = document.createElement('button');
-            restBtn.type = 'button';
-            restBtn.className = 'flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/30 text-xs font-extrabold active:scale-95 transition';
-            restBtn.textContent = `⏱ راحة ${ex.rest} ث`;
-            restBtn.addEventListener('click', () => {
-              startRestTimer(ex.rest);
-              showToast(`بدأ مؤقت الراحة (${ex.rest} ثانية)`);
-            });
-            actionsRow.appendChild(restBtn);
-          }
-
-          if (!ex.noLink) {
-            const ytLink = document.createElement('a');
-            ytLink.href = buildYoutubeUrl(ex.en);
-            ytLink.target = '_blank';
-            ytLink.rel = 'noopener noreferrer';
-            ytLink.className = 'flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold text-center active:scale-95 transition';
-            ytLink.textContent = 'شرح التمرين ↗';
-            actionsRow.appendChild(ytLink);
-          }
-
-          card.appendChild(actionsRow);
-        }
-
-        list.appendChild(card);
-      });
-    }
-
-    // Reset current day checkmarks only (keeps logged weights)
-    document.getElementById('resetDayCheckmarksBtn').addEventListener('click', () => {
-      const day = WORKOUT_DAYS.find((d) => d.id === appState.activeDay) || WORKOUT_DAYS[0];
-      day.exercises.forEach((ex) => {
-        delete appState.completed[ex.id];
-      });
-      saveAppState();
-      renderWorkouts();
-      showToast(`تم تصفير علامات يوم ${day.label} مع حفظ أوزانك ✅`);
-    });
-
-    // Reset all week checkmarks (keeps logged weights)
-    document.getElementById('resetWeekCheckmarksBtn').addEventListener('click', () => {
-      openConfirmModal(
-        'تصفير علامات الأسبوع؟',
-        'سيتم إزالة علامات الصح من جميع أيام الأسبوع لبدء أسبوع جديد، مع الاحتفاظ بجميع أوزانك المسجلة.',
-        'نعم، صفّر العلامات',
-        false,
-        () => {
-          appState.completed = {};
-          saveAppState();
-          renderWorkouts();
-          showToast('تم تصفير علامات الأسبوع — بالتوفيق 💪');
-        }
-      );
-    });
 
     // =========================================================================
     // 7. TAB 2 — NUTRITION CALCULATOR (MIFFLIN-ST JEOR + SAFETY FLOOR)
@@ -1588,7 +1349,10 @@
     }
 
     function renderBackupStatus() {
-      const weightsCount = Object.keys(appState.exerciseWeights || {}).length;
+      const loggedIds = Object.values(appState.training.entries)
+        .filter((entry) => entry.sets?.some((set) => set.kg > 0))
+        .map((entry) => entry.exerciseId);
+      const weightsCount = new Set([...Object.keys(appState.exerciseWeights), ...loggedIds]).size;
       const historyCount = Array.isArray(appState.weightHistory) ? appState.weightHistory.length : 0;
 
       const elW = document.getElementById('backupWeightsCount');
@@ -1598,6 +1362,8 @@
       if (elW) elW.textContent = String(weightsCount);
       if (elH) elH.textContent = String(historyCount);
       if (elT) elT.textContent = formatArabicDateTime(appState.meta.lastBackupAt);
+      document.getElementById('backupTrainingCount').textContent =
+        `${Object.keys(appState.training.entries).length} تسجيل تمرين ونشاط · ${Object.keys(appState.training.reports).length} تقرير مدرب`;
     }
 
     function buildExportJsonString() {
@@ -1620,9 +1386,9 @@
       }
 
       const hasCoreFields =
-        typeof parsed.exerciseWeights === 'object' ||
+        (parsed.exerciseWeights && typeof parsed.exerciseWeights === 'object' && !Array.isArray(parsed.exerciseWeights)) ||
         Array.isArray(parsed.weightHistory) ||
-        typeof parsed.calculator === 'object';
+        (parsed.calculator && typeof parsed.calculator === 'object' && !Array.isArray(parsed.calculator));
 
       if (!hasCoreFields) {
         return { ok: false, error: 'هذا الملف لا يحتوي على بيانات خطة العيد.' };
@@ -1647,8 +1413,13 @@
         'نعم، استعادة البيانات',
         false,
         () => {
+          const previous = appState;
           appState = check.data;
-          saveAppState();
+          if (!saveAppState()) {
+            appState = previous;
+            showToast('تعذر حفظ النسخة الاحتياطية على هذا الجهاز.', true);
+            return;
+          }
           refreshAllUI();
           showToast('تم استيراد النسخة الاحتياطية بنجاح ✅');
         }
@@ -1731,7 +1502,7 @@
     document.getElementById('dangerResetBtn').addEventListener('click', () => {
       openConfirmModal(
         'إعادة ضبط جميع البيانات؟ (الخطوة 1 من 2)',
-        'هل أنت متأكد من مسح جميع أوزان التمارين وسجل وزن الجسم؟ يُنصح بتصدير نسخة احتياطية أولاً.',
+        'هل أنت متأكد من مسح سجل التمارين وتقارير المدرب ووزن الجسم؟ يُنصح بتصدير نسخة احتياطية أولاً.',
         'متابعة للمسح',
         true,
         () => {
@@ -1762,6 +1533,7 @@
     // =========================================================================
     function refreshAllUI() {
       renderWorkouts();
+      renderTrainingReview();
       syncCalculatorInputsFromState();
       renderProgressTab();
       renderBackupStatus();
@@ -1773,5 +1545,6 @@
       refreshAllUI();
     });
   </script>
+  <script src="./trainer.js"></script>
 </body>
 </html>
