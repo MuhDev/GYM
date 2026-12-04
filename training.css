@@ -520,6 +520,38 @@ textarea.training-input { resize: vertical; }
 .review-dates time { display: inline-block; white-space: nowrap; }
 .review-dates p { font-size: .875rem; }
 
+.review-week-days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-week-day {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: .125rem .35rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: .4rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: .4375rem;
+  background: transparent;
+  text-align: start;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.review-week-day strong { color: var(--ink); font-weight: 600; }
+.review-week-day time { font-variant-numeric: tabular-nums; }
+.review-week-day small { grid-column: 1 / -1; font-size: .8125rem; }
+button.review-week-day:where(:hover, :active) { background: var(--soft); }
+.review-week-day[aria-current="date"] { border-color: var(--accent); }
+
 .training-metrics, .metric-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -699,6 +731,8 @@ textarea.training-input { resize: vertical; }
   .workout-edit-action { grid-area: auto; }
   .workout-card { padding-block: .8rem; }
   .review-summary, .form-panel { padding: 1.25rem; }
+  .review-week-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .review-week-day { grid-template-columns: minmax(0, 1fr); }
   .training-metrics strong, .metric-grid strong { font-size: 2.25rem; }
   .muscle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem 1.25rem; }
 }

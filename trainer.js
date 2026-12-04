@@ -1,9 +1,10 @@
 const trainingDateInput = document.getElementById('trainingDate');
 const historySelect = document.getElementById('trainingHistoryExercise');
-let trainingDate = getTodayISO();
+let calendarToday = getTodayISO();
+let trainingDate = calendarToday;
 let selectedPlan = GymTraining.days[GymTraining.dayIndex(trainingDate)];
 let reviewMode = 'week';
-let reviewDate = trainingDate;
+let reviewDate = null;
 let coachWeek;
 
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
@@ -43,6 +44,19 @@ function setTrainingDate(date, plan = GymTraining.days[GymTraining.dayIndex(date
   renderWorkouts();
 }
 
+function refreshTrainingCalendar() {
+  const today = getTodayISO();
+  if (today === calendarToday) return;
+  const previousToday = calendarToday;
+  calendarToday = today;
+  trainingDateInput.max = today;
+  const note = document.getElementById('trainingNote').value;
+  const editing = document.querySelector('.workout-editor[open]') ||
+    note !== (appState.training.notes[trainingDate] ?? '');
+  if (trainingDate === previousToday && !editing) setTrainingDate(today);
+  if (document.getElementById('tab-training-review').classList.contains('active')) renderTrainingReview();
+}
+
 function renderWorkoutSummary() {
   const done = selectedPlan.exercises.filter((exercise) =>
     appState.training.entries[GymTraining.entryKey(trainingDate, exercise.id)]).length;
@@ -58,6 +72,10 @@ function renderWorkoutSummary() {
 function renderWorkouts() {
   trainingDateInput.max = getTodayISO();
   trainingDateInput.value = trainingDate;
+  const sessionDay = GymTraining.days[GymTraining.dayIndex(trainingDate)];
+  const dateHint = document.getElementById('trainingDateHint');
+  dateHint.hidden = sessionDay.id === selectedPlan.id;
+  dateHint.innerHTML = `ستُحفظ تمارين خطة ${selectedPlan.label} بتاريخ ${sessionDay.label} <bdi dir="ltr">${trainingDate}</bdi>.`;
   const tabs = GymTraining.days.map((day) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -337,6 +355,12 @@ trainingDateInput.addEventListener('change', () => {
   else trainingDateInput.value = trainingDate;
 });
 
+window.addEventListener('focus', refreshTrainingCalendar);
+window.addEventListener('pageshow', refreshTrainingCalendar);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshTrainingCalendar();
+});
+
 document.getElementById('trainingNoteForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const input = document.getElementById('trainingNote');
@@ -354,17 +378,19 @@ document.getElementById('trainingNoteForm').addEventListener('submit', (event) =
 
 function renderTrainingReview() {
   const today = getTodayISO();
-  const { period, current, previous } = GymTraining.comparisonPeriods(reviewMode, reviewDate, today);
+  const anchor = reviewDate ?? today;
+  const { period, current, previous } = GymTraining.comparisonPeriods(reviewMode, anchor, today);
   const entries = trainingEntries();
   const { now, before, lifts, priorities } = GymTraining.analyze(entries, current, previous);
   document.getElementById('trainingPeriodTitle').innerHTML =
     `<time datetime="${period.start}">${period.start}</time> – <time datetime="${period.end}">${period.end}</time>`;
+  const status = current.end === period.end ? (current.end === today ? 'يشمل اليوم' : 'فترة سابقة') : 'حتى اليوم';
   document.getElementById('trainingPeriodStatus').textContent =
-    current.end === period.end ? (current.end === today ? 'يشمل اليوم' : 'فترة سابقة') : 'حتى اليوم';
+    reviewMode === 'week' ? `السبت إلى الجمعة · ${status}` : status;
   document.getElementById('trainingComparisonRange').innerHTML =
     `المقارنة مع <bdi dir="ltr">${dateRange(previous)}</bdi>`;
   document.getElementById('nextTrainingPeriod').disabled =
-    GymTraining.movePeriod(reviewMode, reviewDate, 1) > today;
+    GymTraining.movePeriod(reviewMode, anchor, 1) > today;
   document.querySelectorAll('[data-review-mode]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.reviewMode === reviewMode));
   });
@@ -397,10 +423,44 @@ function renderTrainingReview() {
     overview = 'سُجّل خط أساس لهذه الفترة. كرّر التمارين نفسها لتظهر مقارنة الأداء.';
   }
   document.getElementById('trainingOverview').textContent = overview;
+  renderReviewWeekDays(period, current.end, today);
   renderMuscleCoverage(now, priorities);
   renderLiftComparison(lifts);
   renderHistoryChoices(entries);
-  renderCoachWeek(today);
+  renderCoachWeek(anchor, today);
+}
+
+function renderReviewWeekDays(week, through, today) {
+  const list = document.getElementById('reviewWeekDays');
+  list.hidden = reviewMode !== 'week';
+  if (list.hidden) return;
+  const timeline = GymTraining.summarizeWeekDays(appState.training, week, through);
+  const items = timeline.map((day, index) => {
+    const { date, strengthSets, activities, hasNote, upcoming } = day;
+    const item = document.createElement('li');
+    const control = document.createElement(upcoming ? 'div' : 'button');
+    const label = GymTraining.days[index].label;
+    const dayText = upcoming ? 'لم يأتِ بعد' :
+      strengthSets ? `المجموعات ${numberText(strengthSets)}` :
+      activities ? 'نشاط مسجّل' : hasNote ? 'ملاحظة فقط' : 'بدون تسجيل';
+    if (!upcoming) {
+      control.type = 'button';
+      control.addEventListener('click', () => {
+        setTrainingDate(date);
+        switchTab('workouts');
+      });
+    }
+    if (date === today) control.setAttribute('aria-current', 'date');
+    control.className = 'review-week-day';
+    control.innerHTML = `
+      <strong>${label}</strong>
+      <time datetime="${date}" dir="ltr">${date.slice(8)}/${date.slice(5, 7)}</time>
+      <small>${dayText}</small>
+    `;
+    item.append(control);
+    return item;
+  });
+  list.replaceChildren(...items);
 }
 
 function renderMuscleCoverage(now, priorities) {
@@ -498,16 +558,21 @@ function renderExerciseHistory(entries = trainingEntries()) {
   output.append(table);
 }
 
-function renderCoachWeek(today) {
-  coachWeek = GymTraining.periodFor('week', reviewDate);
+function renderCoachWeek(anchor, today) {
+  coachWeek = GymTraining.periodFor('week', anchor);
   const through = coachWeek.end < today ? coachWeek.end : today;
   const inWeek = (date) => date >= coachWeek.start && date <= through;
   const hasData = trainingEntries().some(({ date }) => inWeek(date)) ||
     Object.keys(appState.training.notes).some(inWeek);
-  document.getElementById('coachWeekTitle').innerHTML = `السبت إلى الجمعة <bdi dir="ltr">${dateRange(coachWeek)}</bdi>`;
+  document.getElementById('coachWeekTitle').innerHTML =
+    `السبت <bdi dir="ltr">${coachWeek.start}</bdi> إلى الجمعة <bdi dir="ltr">${coachWeek.end}</bdi>`;
+  document.getElementById('fridayReviewWeek').textContent =
+    GymTraining.dayIndex(today) === 6 ? 'الأسبوع المنتهي اليوم' : 'آخر أسبوع مكتمل';
   document.getElementById('exportTrainingWeek').disabled = !hasData;
   document.getElementById('coachExportStatus').textContent = hasData
-    ? `التصدير يشمل السجل والملاحظات حتى ${through}، مع أربعة أسابيع سابقة للمقارنة إن توفرت.`
+    ? through < coachWeek.end
+      ? `الأسبوع جارٍ. يتضمن الملف ما سُجّل حتى ${through}.`
+      : 'يتضمن الملف ما سُجّل من السبت إلى الجمعة، مع أربعة أسابيع سابقة للمقارنة إن توفرت.'
     : 'سجّل تمريناً أو ملاحظة في هذا الأسبوع لتفعيل التنزيل.';
   const report = appState.training.reports[coachWeek.start];
   const view = document.getElementById('coachReportView');
@@ -591,7 +656,10 @@ document.querySelectorAll('[data-review-mode]').forEach((button) => {
 });
 for (const [id, direction] of [['previousTrainingPeriod', -1], ['nextTrainingPeriod', 1]]) {
   document.getElementById(id).addEventListener('click', () => {
-    reviewDate = GymTraining.movePeriod(reviewMode, reviewDate, direction);
+    const today = getTodayISO();
+    const next = GymTraining.movePeriod(reviewMode, reviewDate ?? today, direction);
+    if (next > today) return;
+    reviewDate = next >= GymTraining.periodFor(reviewMode, today).start ? null : next;
     coachFeedback('');
     renderTrainingReview();
   });
@@ -603,9 +671,11 @@ document.getElementById('jumpToCoach').addEventListener('click', () => {
   document.getElementById('coachHeading').focus({ preventScroll: true });
 });
 
-document.getElementById('lastCompleteTrainingWeek').addEventListener('click', () => {
+document.getElementById('fridayReviewWeek').addEventListener('click', () => {
+  const today = getTodayISO();
+  const week = GymTraining.weekForFridayReview(today);
   reviewMode = 'week';
-  reviewDate = GymTraining.movePeriod('week', getTodayISO(), -1);
+  reviewDate = today === week.end ? null : week.start;
   coachFeedback('');
   renderTrainingReview();
 });

@@ -188,6 +188,11 @@ const GymTraining = (() => {
     return { start, end: dateKey(end) };
   }
 
+  function weekForFridayReview(today) {
+    const week = periodFor('week', today);
+    return today === week.end ? week : periodFor('week', shiftDate(week.start, -1));
+  }
+
   function movePeriod(mode, anchor, direction) {
     const { start, end } = periodFor(mode, anchor);
     return direction < 0 ? shiftDate(start, -1) : shiftDate(end, 1);
@@ -291,6 +296,24 @@ const GymTraining = (() => {
 
   function within(entries, period) {
     return entries.filter((entry) => inPeriod(entry.date, period));
+  }
+
+  function summarizeWeekDays(training, week, through) {
+    const byDate = new Map(days.map((day, index) => {
+      const date = shiftDate(week.start, index);
+      return [date, {
+        date, day: day.id, strengthSets: 0, activities: 0,
+        hasNote: date <= through && Boolean(training.notes[date]),
+        upcoming: date > through
+      }];
+    }));
+    for (const entry of Object.values(training.entries)) {
+      const summary = byDate.get(entry.date);
+      if (!summary || summary.upcoming) continue;
+      if (entry.sets) summary.strengthSets += entry.sets.length;
+      else summary.activities += 1;
+    }
+    return [...byDate.values()];
   }
 
   function previousEntries(entries, movementId, date) {
@@ -405,10 +428,14 @@ const GymTraining = (() => {
         id, label, exercises: exercises.map(({ id, ar, en, muscle, sets, plannedSets, variants }) =>
           ({ id, ar, en, muscle, target: sets, plannedSets, variants }))
       })),
-      selectedWeek: exportRange({ start: week.start, end: through }),
+      selectedWeek: {
+        ...exportRange({ start: week.start, end: through }),
+        days: summarizeWeekDays(training, week, through)
+      },
       previousFourWeeks: exportRange(context),
       instructions: [
         coachPrompt,
+        'The reporting week is Saturday through Friday, inclusive. The days list contains all seven dates in order. Use through as the data cutoff. A day without logged entries is unrecorded, not evidence of a missed workout. Use the entry date, even when the exercise came from another scheduled day.',
         'Use only the data provided. Distinguish training coverage from physical weakness. Treat missed logs and partial weeks as uncertain. Compare the same movement and use both repetitions and load or hold time. Direct set counts use one primary muscle per exercise.',
         'Return one JSON object with the exact type, version and dates from reportTemplate. Fill summary (max 2000 characters), wins and nextWorkout (up to 10 strings of 600 characters each), and priorities (up to 10 objects; muscle max 100 characters, observation and action max 600 each). Use empty arrays where there is insufficient evidence.'
       ],
@@ -420,8 +447,8 @@ const GymTraining = (() => {
   }
 
   return {
-    muscles, days, exercises, isDate, shiftDate, dayIndex, entryKey, periodFor, movePeriod,
+    muscles, days, exercises, isDate, shiftDate, dayIndex, entryKey, periodFor, movePeriod, weekForFridayReview,
     comparisonPeriods, cleanEntry, cleanReport, cleanTraining, previousEntries,
-    bestSet, analyze, nextStep, buildWeeklyExport
+    bestSet, analyze, nextStep, buildWeeklyExport, summarizeWeekDays
   };
 })();

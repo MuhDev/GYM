@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./training.css?v=2" />
+  <link rel="stylesheet" href="./training.css?v=3" />
 </head>
 <body>
   <header class="app-header">
@@ -89,6 +89,7 @@
           <div class="plan-picker">
             <p id="dayTabsLabel" class="training-label">يوم الخطة</p>
             <div id="dayTabs" class="plan-days" role="group" aria-labelledby="dayTabsLabel"></div>
+            <p id="trainingDateHint" class="training-muted" aria-live="polite" hidden></p>
           </div>
         </div>
 
@@ -131,6 +132,7 @@
         <p id="trainingComparisonRange" class="training-muted"></p>
         <div id="trainingMetrics" class="training-metrics"></div>
         <p id="trainingOverview" class="training-callout"></p>
+        <ol id="reviewWeekDays" class="review-week-days" aria-label="أيام الأسبوع من السبت إلى الجمعة"></ol>
       </div>
 
       <div class="review-details">
@@ -165,7 +167,7 @@
             <h2 id="coachHeading" tabindex="-1">تقرير المدرب الأسبوعي</h2>
             <p id="coachWeekTitle" class="training-muted"></p>
           </div>
-          <button id="lastCompleteTrainingWeek" class="training-button" type="button">آخر أسبوع مكتمل</button>
+          <button id="fridayReviewWeek" class="training-button" type="button">آخر أسبوع مكتمل</button>
         </div>
         <p class="training-muted">أرفق بيانات الأسبوع في ChatGPT للتحليل، ثم استورد تقرير JSON هنا.</p>
         <div class="training-actions">
@@ -350,7 +352,7 @@
   <div id="toastEl" class="app-toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
   <textarea id="copyHelper" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
 
-  <script src="./training.js"></script>
+  <script src="./training.js?v=3"></script>
   <script>
     // =========================================================================
     // 2. SINGLE ATOMIC LOCALSTORAGE STATE (eid_fitness_app_v2)
@@ -1164,6 +1166,6 @@
       refreshAllUI();
     });
   </script>
-  <script src="./trainer.js?v=2"></script>
+  <script src="./trainer.js?v=3"></script>
 </body>
 </html>
